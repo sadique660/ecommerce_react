@@ -11,6 +11,9 @@ header{
     background:#fff;
      box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.05);
 }
+.headerWrapper .header-logo{
+    width: 140px !important;
+}
 
 .headerWrapper.fixed{
     position: fixed;
@@ -31,6 +34,8 @@ header .headerSearch{
     margin-top: 7px;
     padding:10px 15px;
     border-radius: 5px;
+    background: #f1f1f1 !important;
+    margin-left: 5px !important;
     
 }
 header .headerSearch .css-1wxecgq-MuiCircularProgress-root{
@@ -48,8 +53,8 @@ header .headerSearch .css-54pwck-MuiCircularProgress-svg{
 
 }
 header .headerSearch .selectDrop{
-width: 50%;
-font-size: 16px;
+width: 60%;
+font-size: 14px;
 font-weight: 400;
 position: relative;
 
@@ -64,8 +69,8 @@ header .headerSearch .selectDrop:after{
     right: 0px;
 }
 header .headerSearch .search{
-    width: 60%;
-    font-size: 16px;
+    width: 70%;
+    font-size: 14px;
     font-weight: 400;
     padding-left: 30px;
     position: absolute;
@@ -116,28 +121,30 @@ header .header-tab{
     padding-left: 6px;
     margin-left: 10px;
     width: 900px;
-    margin-right: 10px;
+    margin-right: 5px;
+    
 
 }
 header .header-tab .signinTab{margin-left: 20px !important;}
 header .header-tab li span{
-    font-size: 16px;
+    font-size: 14px;
     cursor: pointer;
 }
 header .header-tab li{
     position: relative;
     display: inline;
-    margin-left: 5px;
+    margin-left: 10px;
+    margin-right: 20px;
     
 }
 header .header-tab li span .badge{
-    width: 21px;
+    width: 19px;
     height: 19px;
     color: #fff;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 10px;
     position: absolute;
-    top: -13px;
+    top: -10px;
     left: 10px;
     display: inline;
     padding-left: -10px;
@@ -154,6 +161,7 @@ header .header-tab li span .badge{
     box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px;
     padding: 10px 10px 10px;
     z-index: 100;
+    margin-left: auto !important;
 }
 .dropDownMenu li{
     width: 100% !important;
