@@ -182,10 +182,7 @@ useEffect(() => {
                  {
                     context.windowWidth > 992 && 
                     <>
-                    <li className='ml-auto list-inline-item'><span><DonutLargeOutlinedIcon />
-                        <span className='badge bg-success rounded-circle'>3
-                        </span>Compare</span>
-                      </li> 
+                    
 
                       <li className='list-inline-item'><span><FavoriteBorderOutlinedIcon />
                         <span className='badge bg-success rounded-circle'>3
@@ -222,7 +219,7 @@ useEffect(() => {
                         
                         {
                           isOpenDropDown!==false &&
-                          <ul className='dropDownMenu'>
+                          <ul className='dropDownMenu ml-auto'>
                             <li>
                               <Link to='/myaccount'><Button className='align-items-center'><PersonOutlineOutlinedIcon/>My Account</Button></Link>
                               <Link to='/orders'><Button><LocationOnOutlinedIcon/>My Order</Button></Link>
