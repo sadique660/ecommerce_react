@@ -1,16 +1,20 @@
+.item{
+    margin-left: 15px;
+}
 .productThumb{
     width: 100% !important;
     height: auto;
     border: 1px solid #3bb77e;
     overflow: hidden;
     border-radius: 5px;
-    padding: 0px;
+    padding: 20px;
     position: relative;
     transition: all 0.3s ease-in-out;
     margin-bottom: 10px;
     background: rgba(218, 214, 214, 0.1);
     align-items: center;
     justify-content: center;
+    margin-left: 30px;
     
     
 }
@@ -25,6 +29,7 @@ box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
     display: flex;
     align-items: center;
     justify-content: center;
+    object-fit: cover !important;
 }
 
 .productThumb .imgWrapper img {
