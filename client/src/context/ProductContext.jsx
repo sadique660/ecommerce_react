@@ -1,6 +1,6 @@
 import axios from "axios";
 import { createContext, useContext, useEffect, useReducer } from "react";
-import reducer from "../reducer/productReducer";
+import reducer from "../reducer/ProductReducer";
 //import API from './Data.json'
 const AppContext = createContext();
 
