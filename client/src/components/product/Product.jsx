@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react'
 import './Product.css'
-
+import Product1 from '../../assets/images/products/P1.jpg'
+import Product9 from '../../assets/images/products/P9.jpg'
 import Rating from '@mui/material/Rating';
 import Button from '@mui/material/Button';
 import {Link, useParams } from 'react-router-dom';
@@ -156,7 +157,7 @@ const { dispatch } = useCartContext(CartContext);
               </div>
             <div className="info">
               <span className='d-block catName'>{item.category.name}</span>
-              <p className='tittle'><Link>{item.name.substr(0,28)+'...'} </Link> </p>
+              <p className='tittle'><Link>{item?.name?.length > 20 ? item?.name?.slice(0, 20) + "..." : item?.name} </Link> </p>
 
               <Rating name="half-rating-read" defaultValue={item.rating} precision={0.5} readOnly />
               <span className='brand d-block text-g'>By <Link>{item.brand}</Link></span>
@@ -197,7 +198,7 @@ const { dispatch } = useCartContext(CartContext);
               </div>
             <div className="info">
               <span className='d-block catName'>{item.category.name}</span>
-              <p className='tittle'><Link>{item.name.substr(0,28)+'...'} </Link> </p>
+              <p className='tittle'><Link>{item?.name?.length > 20 ? item?.name?.slice(0, 20) + "..." : item?.name} </Link> </p>
 
               <Rating name="half-rating-read" defaultValue={item.rating} precision={0.5} readOnly />
               <span className='brand d-block text-g'>By <Link>{item.brand}</Link></span>
