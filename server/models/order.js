@@ -1,0 +1,84 @@
+ const mongoose = require('mongoose');
+
+ const orderSchema = mongoose.Schema({
+    name : {
+        type : String,
+        required:true
+    },
+    
+    phoneNumber: {
+        type : Number,
+        required:true
+        },
+    
+    address : {
+        type : String,
+        required:true
+    },
+    pincode : {
+        type : Number,
+        required:true
+    },
+    amount : {
+        type : Number,
+        required:true
+    },
+    paymentId : {
+        type : String,
+        required:true
+    },
+    email : {
+        type : String,
+        required:true
+    },
+    userId : {
+        type : String,
+        required:true
+    },
+    products : [
+        {
+            productId:{
+                type:String
+            },
+            productTitle:{
+                type: String
+            },
+            quantity:{
+                type: Number
+
+            },
+            price:{
+                type: Number
+            },
+            image:{
+                type: String
+            },
+            total:{
+                type: Number
+            },
+            vendorId:{
+                type:String
+            }
+        }
+    ],
+    status:{
+        type:String,
+        default:"pending"
+
+    },
+    date : {
+        type : Date,
+        default:Date.now
+    },
+
+ })
+
+ // for creating virtual id in mongodb
+ orderSchema.virtual('id').get(function (){
+    return this._id.toHexString();
+ })
+ orderSchema.set('toJSON', {
+    virtuals: true,
+ })
+ exports.OrderModal = mongoose.model('Order', orderSchema);
+ exports.orderSchema = orderSchema;

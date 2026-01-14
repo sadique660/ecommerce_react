@@ -1,0 +1,28 @@
+.section .container tr th{
+    width: auto !important;
+}
+.section .container tbody tr td{
+    width: auto !important;
+    margin-left: 10px;
+
+}
+.css-1c5o7vy-MuiPagination-ul {
+    width:30px !important;
+    height: 30px !important;
+    
+    margin-left: auto !important;
+    flex-direction: column !important;
+    
+}
+.text_blue{color: #2f3cf1 !important; font-weight:500;}
+
+.tableFooter{padding-bottom: 20px; }
+.tableFooter p{font-size: 15px; font-weight: 500; margin-bottom: 0px ; }
+
+.tableFooter .pagination{margin-left: auto; display: flex;}
+
+.orderTable th, .orderTable td{
+    white-space: nowrap;
+
+}
+

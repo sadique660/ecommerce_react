@@ -1,0 +1,59 @@
+
+.topSellingBox h5{
+    font-family: 600;
+    position: relative;
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+}
+.topSellingBox h5:after{
+    content: '';
+    width: 100%;
+    height: 3px;
+    background: #ccc;
+    position: absolute;
+    bottom: 0px;
+    left: 0px;
+    
+}
+.topSellingBox h5:before{
+    content: '';
+    width: 30%;
+    height: 4px;
+    background: #3bb77e;
+    position: absolute;
+    bottom: 0px;
+    left: 0px;
+    z-index: 10;
+    
+}
+.topSellingBox .items{
+    padding: 10px 0px ;
+    position: relative;
+    transition: all 0.3s ease-in-out;
+}
+.topSellingBox .items:hover{
+    transform: translateY(-10px);
+}
+
+.topSellingBox .items .img{
+    width:20%;
+    background: #fafafa;
+    margin-top:-35px;
+}
+.topSellingBox .items .info{
+    width: 70%;
+}
+.topSellingBox .items .info h6{
+    font-size: 14px;
+    font-weight: 500;
+}
+.topSellingBox .items .info .MuiRating-root{
+    font-size: 16px;
+}
+.topSellingBox .items .info a{
+    text-decoration: none;
+    color: #000;
+    opacity: 0.8;
+    font-weight: 700;
+    font-size: 10px;
+}

@@ -1,0 +1,47 @@
+
+
+.homeSlider{
+    padding: 25px 0px;
+}
+.home_sliderMain{
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+
+}
+.slick-arrow{
+    position: absolute;
+    top: 47%;
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    background: #3bb77e !important;
+    z-index: 1000 !important;
+}
+.slick-arrow.slick-next{
+    right: 2% !important;
+    
+    
+}
+.slick-arrow.slick-prev{
+    left: 2% !important;
+}
+.home_sliderMain .slick-dots {
+    position: absolute;
+    bottom: 25px !important;
+    display: block;
+    width: 100%;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    text-align: center;
+    color: #3bb77e;
+}
+.home_sliderMain .slick-dots button::before{
+    width: 10px !important;
+    height: 10px !important;
+    font-size: 10px;
+}
+.slick-active button::before{
+    color: #3bb77e !important;
+}

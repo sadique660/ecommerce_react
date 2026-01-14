@@ -1,0 +1,35 @@
+.imgWrapper{
+    width: 200px !important;
+    max-width: 200px !important;
+}
+.image{
+    width: 80px;
+    height: 100px;
+    margin-right: 5px;
+}
+.buttons{
+    width: 30%;
+    display: flex;
+    margin-bottom: 10px;
+    
+    
+}
+.buttons button{
+    border: 1px solid black;
+    width: 30px;
+    height: 30px;
+    padding: 5px;
+    margin-right: 5px;
+    padding-top: 1px;
+
+}
+.btn_remove{
+    width: 40px;
+    justify-content: center;
+    inherits:inherit;
+
+}
+.detail .description{
+    font-size: 14px;
+    font-weight: 400;
+}

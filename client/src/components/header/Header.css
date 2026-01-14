@@ -1,0 +1,187 @@
+header{
+    width: 100%;
+    height: auto;
+    margin: auto;
+    padding: 20px 0;
+    background: #fff;
+    
+}
+.headerWrapper{
+    transition: all 0.3s ease-in-out;
+    background:#fff;
+     box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.headerWrapper.fixed{
+    position: fixed;
+    top: -75px;
+    left: 0px;
+    width: 100%;
+    z-index: 1000;
+   
+    
+}
+.container-fluid{
+    padding: 0px 45px;
+}
+header .headerSearch{
+    width: 100%;
+    height: 40px;
+    border: 1px solid #3bb77e;
+    margin-top: 7px;
+    padding:10px 15px;
+    border-radius: 5px;
+    
+}
+header .headerSearch .css-1wxecgq-MuiCircularProgress-root{
+    width: 20px !important;
+    height: 20px !important;
+    margin-left: auto !important;
+    display: inline !important;
+}
+header .headerSearch .css-54pwck-MuiCircularProgress-svg{
+    height: 20px !important;
+    width: 20px !important;
+    margin-left: auto !important;
+    color: #3bb77e !important;
+    font-weight: 800 !important;
+
+}
+header .headerSearch .selectDrop{
+width: 50%;
+font-size: 16px;
+font-weight: 400;
+position: relative;
+
+}
+header .headerSearch .selectDrop:after{
+    content: '';
+    width: 1px;
+    height: 23px;
+    background: rgba(0, 0, 0, 0.3);
+    position: absolute;
+    top: 0px;
+    right: 0px;
+}
+header .headerSearch .search{
+    width: 60%;
+    font-size: 16px;
+    font-weight: 400;
+    padding-left: 30px;
+    position: absolute;
+    display: contents !important;
+    
+}
+header .headerSearch .search input{
+    width: 100%;
+    height: 20px;
+    border: 0px;
+    outline: none;
+    padding-left: 20px;
+    top: 30px;
+}
+header .headerSearch .search .searchIcon{
+    position: static;
+    top: 3px;
+    right: 0px;
+    opacity: 0.5;
+    font-size: 20px;
+
+
+}
+header .countryWrapper .selectDrop{
+    width: 180px !important;
+    padding-left: 10px;
+    height: 38px;
+    border: 1px solid #3bb77e;
+    margin-top: 7px;
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    margin-left: 5px;
+    box-shadow: 1px 1px 1px rgb(0, 0, 0, 0.5);
+    border-radius: 5px;
+
+}
+header .countryWrapper .selectDrop .openSelect{
+    width: 100%;
+    color: #3bb77e;
+    padding-left: 5px;
+}
+header .countryWrapper .selectDrop1 .selectDrop{
+    left: 0px !important;
+    
+}
+header .header-tab{
+    padding-left: 6px;
+    margin-left: 10px;
+    width: 900px;
+    margin-right: 10px;
+
+}
+header .header-tab .signinTab{margin-left: 20px !important;}
+header .header-tab li span{
+    font-size: 16px;
+    cursor: pointer;
+}
+header .header-tab li{
+    position: relative;
+    display: inline;
+    margin-left: 5px;
+    
+}
+header .header-tab li span .badge{
+    width: 21px;
+    height: 19px;
+    color: #fff;
+    font-weight: 600;
+    font-size: 11px;
+    position: absolute;
+    top: -13px;
+    left: 10px;
+    display: inline;
+    padding-left: -10px;
+    align-items: center;
+}
+.dropDownMenu{
+    position: absolute;
+    top: 30px;
+    right: 0%;
+    width: 200px;
+    height: auto;
+    background: #fff;
+    
+    box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px;
+    padding: 10px 10px 10px;
+    z-index: 100;
+}
+.dropDownMenu li{
+    width: 100% !important;
+    list-style: none;
+    margin: 0px;
+
+}
+.dropDownMenu li button{
+    width: 100% !important;
+    text-align: left;
+    justify-content: flex-start;
+    color: #000;
+    text-transform: capitalize ;
+    font-size: 14px;
+    padding: 10px 15px !important;
+}
+.dropDownMenu li button svg{
+    opacity: 0.7;
+    margin-right: 8px;
+}
+.dropDownMenu li button:hover{
+    background: #f1f1f1;
+}
+.cart_link{
+    list-style: none;
+    color: #000;
+    text-decoration: none;
+}
+.customerName{
+    color:#3bb77e !important;
+}

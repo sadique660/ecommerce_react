@@ -1,0 +1,62 @@
+.selectDrop1 .openSelect{
+    display: block;
+    padding: 10px 0px;
+    position: relative;
+
+}
+.selectDrop .openSelect .arrow{
+    font-size: 16px;
+    position: absolute;
+    top: 5px;
+    right: 10px;
+}
+
+.selectDrop1{
+    width: 250px;
+    height: auto;
+    background: #fff;
+    top: 111%;
+    left: -15px;
+    z-index: 100;
+    outline:1px;
+    position: absolute;
+    box-shadow: 0 3px 6px rgb(0, 0, 0.1);
+    padding: 15px;
+
+}
+
+.serachField input{
+    width: 100%;
+    height: 40px;
+    border: 1px solid #3bb77e;
+    outline: none;
+    padding: 0 15px;
+}
+.selectDrop1 .searchResults{
+    width: 100%;
+    margin: 0px;
+    padding: 10px 0px;
+    max-height: 300px;
+    overflow-y: scroll;
+    margin-top: 10px;
+}
+
+.selectDrop1 .searchResults::-webkit-scrollbar{
+    width: 10px !important;
+
+}
+.selectDrop1 .searchResults::-webkit-scrollbar-thumb{
+    background: #ccc !important;
+}
+.selectDrop1 .searchResults li{
+    list-style: none;
+    font-size: 16px;
+    width: 100%;
+    padding: 10px;
+    color: rgb(0, 0, 0, 0.7);
+    border-radius: 7px;
+}
+.selectDrop1 .searchResults li:hover{
+    background: #3bb77e;
+    color: #fff;
+}

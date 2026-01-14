@@ -1,0 +1,88 @@
+.productThumb{
+    width: 100% !important;
+    height: auto;
+    border: 1px solid #3bb77e;
+    overflow: hidden;
+    border-radius: 5px;
+    padding: 0px;
+    position: relative;
+    transition: all 0.3s ease-in-out;
+    margin-bottom: 10px;
+    background: rgba(218, 214, 214, 0.1);
+    align-items: center;
+    justify-content: center;
+    
+    
+}
+.productThumb:hover{
+box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
+}
+.productThumb .imgWrapper {
+    height: 200px;
+    position: relative;
+    overflow: hidden;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.productThumb .imgWrapper img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    padding: 0 !important;
+    margin: 0 !important;   /* also remove margin just in case */
+    display: block;        /* removes inline-image spacing */
+}
+
+.productThumb .imgWrapper img:hover{
+    transform: scale(1.1);
+}
+.productThumb .catName{
+    color: #000;
+    opacity: 0.5;
+    font-size: 12px;
+    margin-top: 10px;
+
+}
+.productThumb .tittle{
+    margin: 10px 0px;
+
+
+}
+.productThumb .tittle a{
+    color: #000;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    line-height: 10px;
+    
+}
+.productThumb .brand{
+    color: rgba(0,0,0,0.7);
+}
+.productThumb .brand a{
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.productThumb button{
+    font-size: 14px !important;
+    color: #fff;
+    padding: 5px 8px;
+    margin-top: 10px;
+    background: #def9ec;
+    color: #000;
+    text-transform: capitalize;
+}
+.productThumb button svg{
+    font-size: 22px;
+    padding-right: 5px;
+}
+.productThumb button:hover{
+    background: #3bb77e;
+    color: #fff;
+    border: 1px solid #fff;
+}

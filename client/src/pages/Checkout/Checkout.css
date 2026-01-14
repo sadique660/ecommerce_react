@@ -1,0 +1,13 @@
+.top-head{
+    display: flex;
+    justify-content: center !important;
+    
+    align-items: center !important;
+    vertical-align: middle;
+    
+    color: #000 !important;
+    
+}
+.top-head h6{
+    margin-left: 30px !important;
+}
