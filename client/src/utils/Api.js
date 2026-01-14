@@ -4,7 +4,7 @@ import axios from 'axios';
 
 export const fetchDataFromApi = async (url)=>{
     try{
-        const {data} = await axios.get("http://localhost:4000" + url)
+        const {data} = await axios.get("https://ecommerce-backend-3mc5.onrender.com" + url)
         return data;
 
     }catch(error){
@@ -17,7 +17,7 @@ export const fetchDataFromApi = async (url)=>{
 export const postData = async (url, formData) => {
   try {
     console.log('POST', url);
-    const response = await axios.post(`http://localhost:4000${url}`, formData);
+    const response = await axios.post(`https://ecommerce-backend-3mc5.onrender.com${url}`, formData);
     // return response.data if that's what the caller expects
     return response.data;
   } catch (error) {
@@ -30,13 +30,13 @@ export const postData = async (url, formData) => {
 
 export const editData = async (url, updatedData) =>{
     console.log(url);
-    const {res} = await axios.put(`http://localhost:4000${url}`, updatedData)
+    const {res} = await axios.put(`https://ecommerce-backend-3mc5.onrender.com${url}`, updatedData)
     return res;
 }
 
 export const deleteData = async (url) =>{
     
-    const {res} = await axios.delete(`http://localhost:4000${url}` )
+    const {res} = await axios.delete(`https://ecommerce-backend-3mc5.onrender.com${url}` )
     return res;
 }
 
