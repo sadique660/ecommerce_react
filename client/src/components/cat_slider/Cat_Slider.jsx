@@ -33,9 +33,9 @@ const Cat_Slider = (props) => {
         slidesToShow: 10,
         slidesToScroll: 1,
         Fade:true,
-        arrows:true,
+        arrows:false,
         autoplay:2000,
-        centerMode:true
+        centerMode:false
       };
   return (
     <>
@@ -49,7 +49,7 @@ const Cat_Slider = (props) => {
                             <div className="item " key={index} >
                                  <div className="info" style={{background:cat.color}}>
                                     <img src={cat.images[0]} alt="" />
-                                    <h5 className='mt-3 d-flex align-items-center '>{cat.name}</h5>
+                                    <h5 className='mt-3 d-flex align-items-center '>{cat.name.substr(0,7)+".."}</h5>
                                     <p>26 Items</p>
                                 </div>
                              </div>
