@@ -28,16 +28,16 @@ header{
     padding: 0px 45px;
 }
 header .headerSearch{
-    width: 100%;
+    width: 130%;
     height: 40px;
     border: 1px solid #3bb77e;
     margin-top: 7px;
     padding:10px 15px;
     border-radius: 5px;
-    background: #f1f1f1 !important;
     margin-left: 5px !important;
     
 }
+
 header .headerSearch .css-1wxecgq-MuiCircularProgress-root{
     width: 20px !important;
     height: 20px !important;
@@ -65,7 +65,7 @@ header .headerSearch .selectDrop:after{
     height: 23px;
     background: rgba(0, 0, 0, 0.3);
     position: absolute;
-    top: 0px;
+    top: 0px !important;
     right: 0px;
 }
 header .headerSearch .search{
@@ -94,6 +94,9 @@ header .headerSearch .search .searchIcon{
 
 
 }
+header .countryWrapper{
+    margin-left: 120px ;
+}
 header .countryWrapper .selectDrop{
     width: 180px !important;
     padding-left: 10px;
@@ -117,6 +120,16 @@ header .countryWrapper .selectDrop1 .selectDrop{
     left: 0px !important;
     
 }
+header .wishlist{
+    top: 8px;
+}
+header .cart{
+    top: 8px;
+}
+header .signinTab{
+    top: 8px;
+}
+
 header .header-tab{
     padding-left: 6px;
     margin-left: 10px;
@@ -134,7 +147,7 @@ header .header-tab li{
     position: relative;
     display: inline;
     margin-left: 10px;
-    margin-right: 20px;
+    margin-right: 10px;
     
 }
 header .header-tab li span .badge{
