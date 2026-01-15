@@ -184,7 +184,7 @@ useEffect(() => {
                     <>
                     
 
-                      <li className='list-inline-item'><span><FavoriteBorderOutlinedIcon />
+                      <li className='list-inline-item wishlist'><span><FavoriteBorderOutlinedIcon />
                         <span className='badge bg-success rounded-circle'>3
                           </span>WishList</span>
                           </li>
@@ -196,7 +196,7 @@ useEffect(() => {
                           
                       
                            <Link to='/cart' className='cart_link'>
-                           <li className=' list-inline-item' ><span ><ShoppingCartOutlinedIcon 
+                           <li className=' list-inline-item cart' ><span ><ShoppingCartOutlinedIcon 
                             />
                         <span className='badge bg-success rounded-circle'>{myCart?.length}
                           </span>Cart</span>
