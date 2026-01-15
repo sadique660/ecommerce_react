@@ -53,9 +53,12 @@ box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
 
 }
 .productThumb .tittle{
-    margin: 10px 0px;
+    margin: 0px 0px;
 
 
+}
+.productThumb .css-i0l71t-MuiRating-root svg{
+    font-size: 14px !important;
 }
 .productThumb .tittle a{
     color: #000;
@@ -67,14 +70,16 @@ box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
 }
 .productThumb .brand{
     color: rgba(0,0,0,0.7);
+    font-size: 12px !important;
 }
 .productThumb .brand a{
     text-decoration: none;
-    font-size: 14px;
+    font-size: 12px;
+
 }
 
 .productThumb button{
-    font-size: 14px !important;
+    font-size: 12px !important;
     color: #fff;
     padding: 5px 8px;
     margin-top: 10px;
