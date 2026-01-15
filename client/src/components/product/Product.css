@@ -60,6 +60,9 @@ box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
 .productThumb .css-i0l71t-MuiRating-root svg{
     font-size: 14px !important;
 }
+.productThumb .css-1dp2a72{
+    font-size: 14px !important;
+}
 .productThumb .tittle a{
     color: #000;
     font-weight: 600;
