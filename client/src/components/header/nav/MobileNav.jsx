@@ -16,25 +16,25 @@ const MobileNav = () => {
       <div className="mobileNav fixed bottom-0 left-0 w-full md:hidden">
 
       <NavLink to='/' exact={true} className={({ isActive }) => isActive ? "isActive" : ""}>
-      <Button className="flex flex-col w-[40px]! min-w-[40px]! items-center">
+      <Button className="flex flex-col w-40 items-center">
         <IoHomeOutline className="text-xl icon" />
         <span className="text-xs">Home</span>
       </Button>
       </NavLink>
 
-      <Button className="flex flex-col w-[40px]! min-w-[40px]! items-center">
+      <Button className="flex flex-col w-40 items-center">
         <IoSearch className="text-xl icon" />
         <span className="text-xs">Search</span>
       </Button>
 
-      <Button className="flex flex-col w-[40px]! min-w-[40px]! items-center">
+      <Button className="flex flex-col w-40 items-items-center">
         <FaRegHeart className="text-xl icon" />
         <span className="text-xs ">WishList</span>
       </Button>
 
      
       <NavLink to='/orders' exact={true} className={({ isActive }) => isActive ? "isActive" : ""}>
-      <Button className="flex flex-col w-[40px]! min-w-[40px]! items-center">
+      <Button className="flex flex-col w-40 items-center">
         <IoBagCheckOutline className="text-xl icon" />
         <span className="text-xs">Order</span>
       </Button>
@@ -42,7 +42,7 @@ const MobileNav = () => {
 
       
        <NavLink to='/myaccount' exact={true} className={({ isActive }) => isActive ? "isActive" : ""}>
-      <Button className="flex flex-col w-[40px]! min-w-[40px]! items-center">
+      <Button className="flex flex-col w-40 items-center">
         <FiUser className="text-xl icon" />
         <span className="text-xs">Account</span>
       </Button>
