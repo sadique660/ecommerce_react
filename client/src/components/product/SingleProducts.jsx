@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom';
-import {useProductContext} from '../../context/ProductContext-copy'
+//import {useProductContext} from '../../context/ProductContext-copy'
 
 const API = "https://ecommerce-backend-3mc5.onrender.com/api/products";
 //const API ="https://api.escuelajs.co/api/v1/products"
@@ -31,4 +31,5 @@ const SingleProducts = (props) => {
 }
 
 export default SingleProducts
+
 
