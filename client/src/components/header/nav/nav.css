@@ -13,6 +13,23 @@
 
     width: 230px;
 }
+
+/* Default state (Mobile/Small screens) */
+.nav .catTab {
+    background-color: transparent !important;
+    color: #333 !important; /* Dark color so icon is visible on white bg */
+    box-shadow: none !important;
+    border: none !important;
+}
+
+/* Medium screens and up (Desktop) */
+@media (min-width: 768px) {
+    .nav .catTab.bg-g {
+        background-color: #3bb77e !important; /* Your green color */
+        color: white !important;
+    }
+}
+
 .nav .down_arrow{
     font-size: 12px;
 }
@@ -158,4 +175,39 @@ nav .dropdown_menu li button:hover{
     align-items: center;
     justify-content: center;
     display: flex;
+}
+
+
+
+/* Mobile Drawer Links */
+.nav-link {
+    display: block;
+    padding: 10px 15px;
+    color: #333;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+.nav-link:hover {
+    background: #f1f1f1;
+    color: #3bb77e;
+}
+
+/* Hide the desktop col-sm-7 on mobile completely */
+@media (max-width: 991px) {
+    .part2 {
+        display: none !important;
+    }
+}
+
+.mobile-menu-width .MuiIconButton-root {
+    background-color: #f1f1f1;
+    transition: 0.3s;
+    width:40px !important
+}
+
+.mobile-menu-width .MuiIconButton-root:hover {
+    background-color: #ffeded; /* Light red background on hover */
+    color: #f44336; /* Red icon color on hover */
 }

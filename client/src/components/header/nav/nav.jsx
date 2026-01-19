@@ -11,6 +11,11 @@ import Tab from '@mui/material/Tab';
 import {Link, useParams } from 'react-router-dom';
 import MobileNav from './MobileNav';
 
+import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
+import MenuIcon from '@mui/icons-material/Menu';
+import CloseIcon from '@mui/icons-material/Close';
+
 
 
 const nav = () => {
@@ -18,6 +23,7 @@ const nav = () => {
      const context = useContext(MyContext);
 
      const [value, setValue] = useState(0);
+     const { isDrawerOpen, setIsDrawerOpen } = useContext(MyContext);
      const handleChange = (event, newValue) => {
          setValue(newValue);
        };
@@ -25,19 +31,41 @@ const nav = () => {
         //alert(id);
 
        }
-
+    
      useEffect(()=>{
         setSubCatData(subcatData);
+    },[])
 
-     },[])
+     const toggleDrawer = (open) => (event) => {
+        setOpenDrawer(open);
+        };
      
   return (
-    <div className='nav d-flex align-items-center'>
+    <div className='d-none d-md-flex align-items-center border-end pe-3 me-2    nav d-flex align-items-center'>
         <div className="container-fluid ">
             <div className="row position-relative">
-                <div className="col-sm-3 part1 d-flex align-items-center">
-                    <Button className='bg-g text-white catTab'><GridViewOutlinedIcon/>&nbsp;Browse All Categories <KeyboardArrowDownIcon/></Button>
-                </div>
+                
+
+
+                <div className="col-sm-3 d-flex align-items-center">
+                    <Button 
+                        className="bg-g text-white catTab"
+                        variant="contained"
+                        startIcon={<GridViewOutlinedIcon />}
+                        // We remove the endIcon on small screens to keep it compact
+                    >
+                        <span className="d-none d-md-inline w-100">
+                        Browse All Categories
+                        </span>
+                        <span className="d-none d-md-inline ms-2">
+                        <KeyboardArrowDownIcon />
+                        </span>
+                    </Button>
+                    </div>
+
+            {/* --- MOBILE TOGGLE BUTTON --- */}
+            
+
                 <div className="col-sm-7 part2 position-static">
                     <nav>
                         <ul className='list list-inline mb-0'>
@@ -55,14 +83,50 @@ const nav = () => {
                                     )
                                 })
                             }
-                            
-                           
-                           
-                            
-                            
                         </ul>
                     </nav>
                 </div>
+
+                {/* --- MOBILE DRAWER CONTENT --- */}
+        <Drawer 
+    anchor="left" 
+    open={isDrawerOpen} 
+    onClose={() => setIsDrawerOpen(false)}
+>
+    <div className="mobile-menu-width" style={{ width: '280px' }}>
+        
+        {/* --- DRAWER HEADER WITH CLOSE BUTTON --- */}
+        <div className="d-flex align-items-center justify-content-between p-3 border-bottom">
+            <h3 className="mb-0" style={{ fontSize: '20px', fontWeight: '700' }}>Menu</h3>
+            <IconButton onClick={() => setIsDrawerOpen(false)} color="inherit">
+                <CloseIcon />
+            </IconButton>
+        </div>
+
+        {/* --- MENU LINKS --- */}
+        <ul className='list-unstyled p-3'>
+            <li className="mb-2">
+                <Link to='/' className="nav-link" onClick={() => setIsDrawerOpen(false)}>
+                    Home
+                </Link>
+            </li>
+            
+            {context.subcatData?.subcategoryList?.slice(2, 10)?.map((item, index) => (
+                <li className="mb-2" key={index}>
+                    <Link 
+                        to={`subcatData/${item?.id}`} 
+                        className="nav-link" 
+                        onClick={() => setIsDrawerOpen(false)}
+                    >
+                        {item.subCatName}
+                    </Link>
+                </li>
+            ))}
+        </ul>
+    </div>
+</Drawer>
+            
+
                 <div className="col-sm-2 part3 d-flex align-items-center">
                     <div className="phnNo d-flex align-items-center ml-auto">
                         <span className='mb-0'><HeadsetMicOutlinedIcon/></span>
