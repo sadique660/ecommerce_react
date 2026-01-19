@@ -30,11 +30,11 @@ const Cat_Slider = (props) => {
         dots: false,
         infinite: true,
         speed: 500,
-        slidesToShow: 10,
+        slidesToShow: context.windowWidth <  720 ? 2 : 10,
         slidesToScroll: 1,
         Fade:true,
         arrows:false,
-        autoplay:2000,
+        autoplay:5000,
         centerMode:false
       };
   return (

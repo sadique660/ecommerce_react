@@ -12,13 +12,34 @@
 .cat_sliderMain .item{
     
     height: auto;
-    
     display: flex ;
     align-items: center !important;
     justify-content: center !important;
     cursor: pointer;
     padding: 15px 0px;
     
+}
+@media (max-width: 767px) {
+    .catSliderSection .hd{
+        font-size: 16px !important;
+        margin-bottom: 0px !important;
+    }
+    .cat_sliderMain .item {
+        width: 100% !important;
+        height: 170px !important;
+        padding-bottom: 10px !important;
+        margin-left: 0px !important;
+         /* Even spacing on mobile */
+    }
+    .cat_sliderMain .item .info h5 {
+        font-style: italic !important;
+        color: #000 !important;
+    }
+    .cat_sliderMain .item:hover .info, .cat_sliderMain .slick-current .info{
+   
+    box-shadow: none !important;
+    transform: none !important;
+}
 }
 .cat_sliderMain .item .info{
     margin: auto;
