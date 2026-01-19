@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import './SlideProduct.css'
-import Product1 from '../../assets/images/products/P1.jpg'
-import Product9 from '../../assets/images/products/P9.jpg'
+
 import Rating from '@mui/material/Rating';
 import Button from '@mui/material/Button';
 import {Link } from 'react-router-dom';
@@ -102,3 +101,4 @@ const RelatedProduct = (props) => {
 }
 
 export default RelatedProduct
+
