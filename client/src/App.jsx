@@ -47,6 +47,7 @@ const App = () => {
   const [cartItems, setCartItems] = useState([]);
   const [searchData, setSearchData] = useState([]);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [cartData, setCartData] = useState({
             // productTitle:'',
             // image:'',
@@ -226,7 +227,9 @@ const App = () => {
     setSearchData,
     searchCatData,
     setSearchCatData,
-    windowWidth
+    windowWidth,
+    isDrawerOpen,
+    setIsDrawerOpen,
 
   }
   return (

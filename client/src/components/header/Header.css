@@ -11,6 +11,19 @@ header{
     background:#fff;
      box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.05);
 }
+.headerWrapper .header-logo{
+    width: 150px !important;
+    margin-right: 5px;
+}
+@media (max-width: 767px) {
+    .headerWrapper .header-logo {
+        
+        margin-left: 0px !important;
+        height: 25px;
+        
+        
+    }
+}
 
 .headerWrapper.fixed{
     position: fixed;
@@ -31,8 +44,12 @@ header .headerSearch{
     margin-top: 7px;
     padding:10px 15px;
     border-radius: 5px;
+    margin-left: 0px !important;
+   
     
 }
+
+
 header .headerSearch .css-1wxecgq-MuiCircularProgress-root{
     width: 20px !important;
     height: 20px !important;
@@ -48,8 +65,8 @@ header .headerSearch .css-54pwck-MuiCircularProgress-svg{
 
 }
 header .headerSearch .selectDrop{
-width: 50%;
-font-size: 16px;
+width: 60%;
+font-size: 14px;
 font-weight: 400;
 position: relative;
 
@@ -60,16 +77,17 @@ header .headerSearch .selectDrop:after{
     height: 23px;
     background: rgba(0, 0, 0, 0.3);
     position: absolute;
-    top: 0px;
+    top: 0px !important;
     right: 0px;
 }
 header .headerSearch .search{
-    width: 60%;
-    font-size: 16px;
+    width: 70%;
+    font-size: 14px;
     font-weight: 400;
     padding-left: 30px;
     position: absolute;
     display: contents !important;
+    margin-left: 5px !important;
     
 }
 header .headerSearch .search input{
@@ -81,13 +99,36 @@ header .headerSearch .search input{
     top: 30px;
 }
 header .headerSearch .search .searchIcon{
-    position: static;
+    position: relative;
     top: 3px;
     right: 0px;
     opacity: 0.5;
     font-size: 20px;
+}
+header .headerSearch .search .search_btn svg{
+    position: absolute;
+}
 
 
+header .headerSearch .search {
+    width: 100%;
+    position: relative; /* Essential for the absolute icon to work */
+    display: flex;
+    align-items: center;
+}
+
+header .headerSearch .search input {
+    width: 100%;
+    height: 40px; /* Match your headerSearch height */
+    border: 0px;
+    outline: none;
+    background: transparent;
+}
+
+
+header .countryWrapper{
+    margin-left: 0px  !important ;
+    width: auto !important;
 }
 header .countryWrapper .selectDrop{
     width: 180px !important;
@@ -112,40 +153,102 @@ header .countryWrapper .selectDrop1 .selectDrop{
     left: 0px !important;
     
 }
+/* Update your existing classes with these refinements */
+
+header .wishlist, 
+header .cart, 
+header .signinTab {
+    top: 0; /* Changed from 3px to 0 for flex alignment */
+    padding: 8px 13px !important;
+    border-radius: 30px; /* Makes them look like pills */
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: all 0.2s ease-in-out;
+    margin-left: 3px ;
+}
+header .wishlist span, 
+header .cart span, 
+header .signinTab span {
+    margin-left: 0px !important;
+}
+
+header .wishlist:hover, 
+header .cart:hover, 
+header .signinTab:hover {
+    background: #e2e2e2 !important;
+    cursor: pointer;
+}
+
+/* Cleaner Icon Spacing */
+header .cart svg,
+header .wishlist svg,
+header .signinTab svg {
+    margin-right: 8px !important; /* Spacing between icon and text */
+    margin-left: 0 !important;    /* Remove the forced left margins */
+    font-size: 22px;
+    color: #2b2b2b;
+    cursor: pointer;
+}
+
+/* Mobile specific adjustments to keep the same UI style but smaller */
+@media (max-width: 767px) {
+    header .header-tab {
+        width: 100% !important;
+        margin: 10px 10px 0 0 !important;
+        display: flex;
+        justify-content: space-around; /* Even spacing on mobile */
+    }
+
+    header .wishlist, 
+    header .cart, 
+    header .signinTab {
+        padding: 6px 10px !important; /* Smaller padding on mobile */
+    }
+
+    header .header-tab li span {
+        display: none; /* Hide text, show only icons + badges on mobile */
+    }
+
+    header .header-tab li {
+        margin: 0 !important;
+    }
+}
+
 header .header-tab{
-    padding-left: 6px;
-    margin-left: 10px;
-    width: 900px;
-    margin-right: 10px;
+    
+    width: 60%;
+    margin-right: 5px;
+    margin-top: 10px;
+    
 
 }
-header .header-tab .signinTab{margin-left: 20px !important;}
+
 header .header-tab li span{
-    font-size: 16px;
+    font-size: 14px;
     cursor: pointer;
 }
 header .header-tab li{
     position: relative;
     display: inline;
-    margin-left: 5px;
     
 }
 header .header-tab li span .badge{
-    width: 21px;
+    width: 19px;
     height: 19px;
     color: #fff;
     font-weight: 600;
-    font-size: 11px;
+    font-size: 10px;
     position: absolute;
-    top: -13px;
-    left: 10px;
+    top: -3px;
+    left: 25px;
     display: inline;
     padding-left: -10px;
     align-items: center;
 }
 .dropDownMenu{
     position: absolute;
-    top: 30px;
+    top: 50px;
     right: 0%;
     width: 200px;
     height: auto;
@@ -154,6 +257,7 @@ header .header-tab li span .badge{
     box-shadow: rgba(0, 0, 0, 0.16) 0px 3px 6px;
     padding: 10px 10px 10px;
     z-index: 100;
+    margin-left: auto !important;
 }
 .dropDownMenu li{
     width: 100% !important;
@@ -185,3 +289,9 @@ header .header-tab li span .badge{
 .customerName{
     color:#3bb77e !important;
 }
+
+
+
+
+
+

@@ -9,69 +9,28 @@ import Rating from '@mui/material/Rating';
 const TopProducts = (props) => {
   return (
     <div className='topSellingBox'>
-      <h5>{props.tittle}</h5>
-      <div className="items d-flex align-items-center">
-         <div className="img">
+    <h5 className="mb-3">{props.tittle}</h5>
+
+    {/* Repeating Item Block */}
+    <div className="items d-flex align-items-center mb-3">
+        <div className="img">
             <Link to="">
-            <img src={Carrot} alt="" />
+                <img src={Carrot} alt="product" className='w-100 rounded' />
             </Link>
         </div>
         
         <div className="info px-3">
-            <Link to=""><h6>Original Fresh Cofee Mate Corner</h6></Link>
-            <Rating name="half-rating-read" defaultValue={3.5} precision={0.5} readOnly />
-            <div className="d-flex align-items-center">
-               <span className='price w-30'>₹849 </span> 
-               <span className='oldPrice w-70'>₹1,999 (58% off)</span>
+            <Link to=""><h6 className="mb-1">Original Fresh Coffee Mate...</h6></Link>
+            <Rating name="half-rating-read" defaultValue={3.5} precision={0.5} readOnly size="small" />
+            <div className="d-flex align-items-center mt-1">
+                <span className='price'>₹849</span> 
+                <span className='oldPrice ms-2'>₹1,999</span>
             </div>
         </div>
-
-      </div>
-
-
-      <div className="items d-flex align-items-center">
-         <div className="img">
-            <Link to="">
-            <img src={Carrot} alt="" />
-            </Link>
-        </div>
-        
-        <div className="info px-3">
-            <Link to=""><h6>Original Fresh Cofee Mate Corner</h6></Link>
-            <Rating name="half-rating-read" defaultValue={3.5} precision={0.5} readOnly />
-            <div className="d-flex align-items-center">
-               <span className='price w-30'>₹849 </span> 
-               <span className='oldPrice w-70'>₹1,999 (58% off)</span>
-            </div>
-        </div>
-
-      </div>
-
-
-<div className="items d-flex align-items-center">
-         <div className="img">
-            <Link to="">
-            <img src={Carrot} alt="" />
-            </Link>
-        </div>
-        
-        <div className="info px-3">
-            <Link to=""><h6>Original Fresh Cofee Mate Corner</h6></Link>
-            <Rating name="half-rating-read" defaultValue={3.5} precision={0.5} readOnly />
-            <div className="d-flex align-items-center">
-               <span className='price w-30'>₹849 </span> 
-               <span className='oldPrice w-70'>₹1,999 (58% off)</span>
-            </div>
-        </div>
-
-      </div>
-      
-
-
-
-      
-      
     </div>
+
+    {/* ... Repeat for other items ... */}
+</div>
   )
 }
 

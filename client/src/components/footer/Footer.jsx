@@ -22,73 +22,71 @@ import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 const Footer = () => {
   return (
     <div className='footerWrapper'>
-      <div className="footerBoxes">
-        <div className="container-fluid">
-          <div className="row">
-            <div className="col">
-              <div className="box d-flex align-items-center w-100">
-                <span className='img'>
-                  <img src={icon1} alt="" />
-                </span>
-                <div className="info">
-                  <h6>Best Price & Offers</h6>
-                  <p>Orders Rs.50 or more</p>
-                </div>
-              </div>
-
-            </div>
-            <div className="col">
-              <div className="box d-flex align-items-center w-100">
-                <span className='img'>
-                  <img src={icon2} alt="" />
-                </span>
-                <div className="info">
-                  <h6>Free Delivery</h6>
-                  <p>Orders Rs.50 or more</p>
-                </div>
-              </div>
-              
-            </div>
-            <div className="col">
-              <div className="box d-flex align-items-center w-100">
-                <span className='img'>
-                  <img src={icon3} alt="" />
-                </span>
-                <div className="info">
-                  <h6>Great daily deal</h6>
-                  <p>Orders Rs.50 or more</p>
-                </div>
-              </div>
-              
-            </div>
-            <div className="col">
-              <div className="box d-flex align-items-center w-100">
-                <span className='img'>
-                  <img src={icon4} alt="" />
-                </span>
-                <div className="info">
-                  <h6>Wide assortment</h6>
-                  <p>Orders Rs.50 or more</p>
-                </div>
-              </div>
-              
-            </div>
-            <div className="col">
-              <div className="box d-flex align-items-center w-100">
-                <span className='img'>
-                  <img src={icon5} alt="" />
-                </span>
-                <div className="info">
-                  <h6>Easy returns</h6>
-                  <p>Orders Rs.50 or more</p>
-                </div>
-              </div>
-              
-            </div>
+      
+      <div className="footerBoxes py-3">
+  <div className="container-fluid">
+    {/* g-2 ensures equal vertical and horizontal gaps (approx 8px) */}
+    {/* Change to g-3 if you want a larger equal gap (approx 16px) */}
+    <div className="row g-2 g-md-3">
+      
+      {/* Box 1 */}
+      <div className="col-6 col-lg">
+        <div className="box d-flex align-items-center w-100 p-3">
+          <span className='img'><img src={icon1} alt="icon" /></span>
+          <div className="info px-2">
+            <h6>Best Price & Offers</h6>
+            <p className="mb-0">Orders Rs.50 or more</p>
           </div>
         </div>
-
       </div>
+
+      {/* Box 2 */}
+      <div className="col-6 col-lg">
+        <div className="box d-flex align-items-center w-100 p-3">
+          <span className='img'><img src={icon2} alt="icon" /></span>
+          <div className="info px-2">
+            <h6>Free Delivery</h6>
+            <p className="mb-0">Orders Rs.50 or more</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Box 3 */}
+      <div className="col-6 col-lg">
+        <div className="box d-flex align-items-center w-100 p-3">
+          <span className='img'><img src={icon3} alt="icon" /></span>
+          <div className="info px-2">
+            <h6>Great daily deal</h6>
+            <p className="mb-0">Orders Rs.50 or more</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Box 4 */}
+      <div className="col-6 col-lg">
+        <div className="box d-flex align-items-center w-100 p-3">
+          <span className='img'><img src={icon4} alt="icon" /></span>
+          <div className="info px-2">
+            <h6>Wide assortment</h6>
+            <p className="mb-0">Orders Rs.50 or more</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Box 5 - On mobile, this will wrap to its own row */}
+      <div className="col-6 col-lg">
+        <div className="box d-flex align-items-center w-100 p-3">
+          <span className='img'><img src={icon5} alt="icon" /></span>
+          <div className="info px-2">
+            <h6>Easy returns</h6>
+            <p className="mb-0">Orders Rs.50 or more</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
 
 
       <footer>

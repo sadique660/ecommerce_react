@@ -1,16 +1,20 @@
+.item{
+    margin-left: 15px;
+}
 .productThumb{
     width: 100% !important;
     height: auto;
     border: 1px solid #3bb77e;
     overflow: hidden;
     border-radius: 5px;
-    padding: 0px;
+    padding: 20px;
     position: relative;
     transition: all 0.3s ease-in-out;
     margin-bottom: 10px;
     background: rgba(218, 214, 214, 0.1);
     align-items: center;
     justify-content: center;
+    margin-left: 30px;
     
     
 }
@@ -25,6 +29,7 @@ box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
     display: flex;
     align-items: center;
     justify-content: center;
+    object-fit: cover !important;
 }
 
 .productThumb .imgWrapper img {
@@ -48,9 +53,15 @@ box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
 
 }
 .productThumb .tittle{
-    margin: 10px 0px;
+    margin: 0px 0px;
 
 
+}
+.productThumb svg{
+    font-size: 18px !important; 
+}
+.productThumb .css-i0l71t-MuiRating-root svg{
+    font-size: 14px !important;
 }
 .productThumb .tittle a{
     color: #000;
@@ -62,14 +73,16 @@ box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
 }
 .productThumb .brand{
     color: rgba(0,0,0,0.7);
+    font-size: 12px !important;
 }
 .productThumb .brand a{
     text-decoration: none;
-    font-size: 14px;
+    font-size: 12px;
+
 }
 
 .productThumb button{
-    font-size: 14px !important;
+    font-size: 12px !important;
     color: #fff;
     padding: 5px 8px;
     margin-top: 10px;
@@ -85,4 +98,63 @@ box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
     background: #3bb77e;
     color: #fff;
     border: 1px solid #fff;
+}
+
+/* Ensure the grid doesn't break if one card is taller */
+.productRow .col {
+    display: flex;
+}
+
+
+.productThumb {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* Mobile-only tweaks for 2-column layout */
+@media (max-width: 575px) {
+    .homeProducts .hd{
+        font-size: 14px !important;
+        color: #000 !important;
+    }
+    .homeProducts .tabItem {
+         font-size: 12px !important;
+         font-weight: 600 !important;
+         text-transform: capitalize !important;
+         margin-bottom: 0px !important;
+height: 30px;         
+         
+    }
+    .productThumb{
+        margin-left: 0px !important;
+    }
+   
+    .productThumb .imgWrapper{
+        height: 90px !important;
+        padding: 0px 0px !important;
+        width: 100px !important;
+        
+    }
+    
+    .productThumb .info .tittle {
+        height: 35px; /* Force titles to take same space */
+        line-height: 1.2;
+        margin-bottom: 5px;
+        font-size: 13px !important;
+    }
+
+    .productThumb .info .price {
+        font-size: 14px;
+        font-weight: bold;
+    }
+
+    /* Make the Add button a square circle icon on mobile to save space */
+    .productThumb .info .addBtn {
+        min-width: 32px !important;
+        width: 32px;
+        height: 32px;
+        padding: 0 !important;
+    }
 }

@@ -57,3 +57,53 @@
     font-weight: 700;
     font-size: 10px;
 }
+
+
+.topSellingBox {
+    margin-bottom: 0px; /* Removes bottom space of the container */
+}
+
+.topSellingBox .items {
+    border-bottom: 1px solid #f1f1f1;
+    padding-bottom: 15px;
+    transition: all 0.3s;
+}
+
+/* Remove border from the last item to keep it clean */
+.topSellingBox .items:last-child {
+    border-bottom: 0;
+    margin-bottom: 0 !important;
+}
+
+.topSellingBox .img {
+    width: 80px;      /* Fixed size for images on mobile */
+    min-width: 80px;
+    height: 80px;
+}
+
+.topSellingBox .img img {
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Mobile specific fixes */
+@media (max-width: 575px) {
+    .topSellingBox h5 {
+        font-size: 18px;
+    }
+    .topSellingBox .info h6 {
+        font-size: 13px;
+        line-height: 1.4;
+        margin-bottom: 2px;
+    }
+    .topSellingBox .price {
+        font-size: 14px;
+        font-weight: 700;
+        color: #3bb77e;
+    }
+    .topSellingBox .oldPrice {
+        font-size: 11px;
+        color: #adadad;
+        text-decoration: line-through;
+    }
+}

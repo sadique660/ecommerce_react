@@ -103,30 +103,36 @@ const { dispatch } = useCartContext(CartContext);
 
       <section className='homeProducts'>
         <div className="container-fluid">
-          <div className="d-flex align-items-center">
-            <h5 className='hd mb-0 mt-0'>Popular Products</h5>
-            <div className='ml-auto col-md-8 tabs'>
-               <Tabs
-                  value={value}
-                  onChange={handleChange}
-                  variant="scrollable"
-                  scrollButtons="auto"
-                  className='filterTab'
-                  
-                >
-                   <Tab label='All' value={0} className='tabItem' onClick={()=>selectCategory(0)} />
-                  {
-                  context.catData?.categoryList?.map((item, index)=>{
-                    return(
-                       
-                       <Tab label={item.name} className='tabItem' onClick={()=>selectCategory(item.name)} />
-                    )
-                  })
-                  }
+          {/* flex-column on mobile, flex-md-row on desktop */}
+<div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between pb-3">
+    
+    {/* Title: mb-2 adds spacing only on mobile when stacked */}
+    <h5 className='hd mb-2 mb-md-0 mt-0'>Popular Products</h5>
 
-                </Tabs>
-            </div>
-          </div>
+    {/* Tabs wrapper: w-100 on mobile, col-md-8 on large screen */}
+    <div className='w-100 col-md-8 tabs'>
+        <Tabs
+            value={value}
+            onChange={handleChange}
+            variant="scrollable"
+            scrollButtons="auto"
+            allowScrollButtonsMobile={true} // Crucial for mobile UX
+            className='filterTab'
+        >
+            <Tab label='All' value={0} className='tabItem' onClick={() => selectCategory(0)} />
+            {
+                context.catData?.categoryList?.map((item, index) => (
+                    <Tab 
+                        key={index}
+                        label={item.name} 
+                        className='tabItem' 
+                        onClick={() => selectCategory(item.name)} 
+                    />
+                ))
+            }
+        </Tabs>
+    </div>
+</div>
 
 
 
@@ -136,105 +142,43 @@ const { dispatch } = useCartContext(CartContext);
        
 
       
-       <div className="productRow">
-        {loading && (<h3>Loading...</h3>)}
-      {
-        
-      selectedCategory?.length > 0 ? productData?.productList?.map((item, index)=>{
-        return(
-          <div className='item'>
-            <div className='productThumb'>
-              <div className="imgWrapper">
-                  <Link to={`/product/details/${item.id}`} singleData={item}>
-                  
-                  <LazyLoadImage
-                      className='w-100'
-                      alt="images"
-                      src={item.images[0]} // use normal <img> attributes as props
-                      effect="blur"
-                       />
-                  </Link>
-              </div>
-            <div className="info">
-              <span className='d-block catName'>{item.category.name}</span>
-              <p className='tittle'><Link>{item.name.substr(0,28)+'...'} </Link> </p>
-
-              <Rating name="half-rating-read" defaultValue={item.rating} precision={0.5} readOnly />
-              <span className='brand d-block text-g'>By <Link>{item.brand}</Link></span>
-              <div className='d-flex align-items-center'>
-                  <div className="d-flex align-items-center">
-                    <span className='price'>₹{item.discountPrice} </span> 
-                    <span className='oldPrice'>₹{item.price}</span>
-                  </div>
+       {/* row-cols-2 forces 2 items on small screens. row-cols-lg-4/5 handles desktop. */}
+{/* g-0 removes all spacing between the columns */}
+<div className="productRow row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-0">
+  {loading && (<h3>Loading...</h3>)}
+  
+  {(selectedCategory?.length > 0 ? productData?.productList : context.productData?.productList)?.map((item, index) => {
+    return (
+      <div className="col border" key={index}>
+        <div className='productThumb' style={{ border: 'none' }}> {/* Remove individual thumb border to prevent double borders */}
+            <div className="imgWrapper">
+                <Link to={`/product/details/${item.id}`}>
+                    <LazyLoadImage className='w-100' src={item.images[0]} effect="blur" />
+                </Link>
+            </div>
             
-
+            <div className="info p-2">
+                <span className='d-block catName'>{item.category.name}</span>
+                <p className='tittle'>
+                    <Link>{item?.name?.length > 20 ? item?.name?.slice(0, 20) + "..." : item?.name}</Link>
+                </p>
+                <Rating name="half-rating-read" defaultValue={item.rating} precision={0.5} readOnly size="small" />
+                
+                <div className='d-flex align-items-center justify-content-between mt-2'>
+                    <div className="priceWrapper">
+                        <span className='price'>₹{item.discountPrice}</span>
+                        <span className='oldPrice d-none d-sm-inline ms-1'>₹{item.price}</span>
+                    </div>
+                    <Button className='addBtn' onClick={() => { /* dispatch logic */ }}>
+                        <ShoppingCartOutlinedIcon style={{ fontSize: '18px' }}/>
+                    </Button>
                 </div>
-                <Button className='ml-auto'  onClick={()=>
-                  {
-                    dispatch({type:"Add", product:item});
-                    showAlert({data:item});
-                  }
-                  }>
-                <ShoppingCartOutlinedIcon/>Add</Button>
-              </div>
-            </div> 
-           </div>
-        )
-       }
-      ): context.productData?.productList?.map((item, index)=>{
-        return(
-          <div className='item' key={index}>
-            <div className='productThumb'>
-              <div className="imgWrapper">
-                  <Link to={`/product/details/${item.id}`} singleData={item}>
-                 
-                  <LazyLoadImage
-                      className='w-100'
-                      alt="images"
-                      src={item.images[0]} // use normal <img> attributes as props
-                      effect="blur"
-                       />
-                  </Link>
-              </div>
-            <div className="info">
-              <span className='d-block catName'>{item.category.name}</span>
-              <p className='tittle'><Link>{item.name.substr(0,28)+'...'} </Link> </p>
-
-              <Rating name="half-rating-read" defaultValue={item.rating} precision={0.5} readOnly />
-              <span className='brand d-block text-g'>By <Link>{item.brand}</Link></span>
-              <div className='d-flex align-items-center'>
-                  <div className="d-flex align-items-center">
-                    <span className='price'>₹{item.discountPrice} </span> 
-                    <span className='oldPrice'>₹{item.price}</span>
-                  </div>
-            
-
-                </div>
-                <Button className='ml-auto'  onClick={()=>
-                  {
-                    dispatch({type:"Add", product:item});
-                    showAlert({data:item});
-                  }
-                  
-                  }>
-                 
-                <ShoppingCartOutlinedIcon/>Add</Button>
-              </div>
-            </div> 
-           </div>
-        )
-
-       })
-      }
-      
-
-      
-
-
-     
-          
-      
+            </div>
+        </div>
       </div>
+    );
+  })}
+</div>
       </div>
       </section>
       

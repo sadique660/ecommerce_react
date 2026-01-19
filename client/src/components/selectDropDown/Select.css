@@ -5,9 +5,9 @@
 
 }
 .selectDrop .openSelect .arrow{
-    font-size: 16px;
+    font-size: 18px;
     position: absolute;
-    top: 5px;
+    top: 4px;
     right: 10px;
 }
 
@@ -15,7 +15,7 @@
     width: 250px;
     height: auto;
     background: #fff;
-    top: 111%;
+    top: 145%;
     left: -15px;
     z-index: 100;
     outline:1px;
@@ -30,7 +30,7 @@
     height: 40px;
     border: 1px solid #3bb77e;
     outline: none;
-    padding: 0 15px;
+    padding: 0 10px;
 }
 .selectDrop1 .searchResults{
     width: 100%;
@@ -50,7 +50,7 @@
 }
 .selectDrop1 .searchResults li{
     list-style: none;
-    font-size: 16px;
+    font-size: 14px;
     width: 100%;
     padding: 10px;
     color: rgb(0, 0, 0, 0.7);

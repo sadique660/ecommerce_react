@@ -139,4 +139,34 @@ footer .lastStrip .part3 ul li a:hover{
 footer .lastStrip .part3 ul li svg{
     color: #FFF !important;
 }
+
+.footerBoxes .box {
+    background: #f4f6fa; /* Light background to see the gap */
+    border-radius: 10px;
+    height: 100%; /* Ensures all boxes in a row are same height */
+    transition: all 0.3s ease;
+}
+
+.footerBoxes .box:hover {
+    background: #fff;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+}
+
+/* Mobile specific scaling */
+@media (max-width: 767px) {
+    .footerBoxes .info h6 {
+        font-size: 13px !important;
+        margin-bottom: 2px;
+    }
+    .footerBoxes .info p {
+        font-size: 11px !important;
+        line-height: 1.2;
+    }
+    .footerBoxes img {
+        width: 32px;
+    }
+}
+
+
+
  

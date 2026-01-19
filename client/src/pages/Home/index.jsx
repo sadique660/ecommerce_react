@@ -35,8 +35,8 @@ const Home = () => {
       <section className='homeProducts pt-0'>
         <div className="container-fluid">
           <div className="d-flex align-items-center">
-            <h5 className='hd mb-0 mt-0 ml-0'> Featured Products</h5>
-            <ul className='list list-inline ml-0 filterTab'>
+            <h5 className='hd mb-1 mt-0 ml-0'> Featured Products</h5>
+            <ul className='list list-inline ml-0 filterTab d-none d-md-block'>
               
               <li className='list-inline-item'>
                 <a className='cursor'>Featured</a>
@@ -54,8 +54,8 @@ const Home = () => {
               <br/>
                   
                   
-              <div className="row homeProdutRow2">
-                <div className="col-md-2">
+              <div className="row homeProdutRow2 ">
+                <div className="col-md-2 d-none d-md-block">
                     <img src={Banner_Featured} alt="" className='w-100 bannerFeatured'  />
                 </div>
               <SlideProduct/>
@@ -67,24 +67,33 @@ const Home = () => {
 
       </section>
 
-      <section className='topProductsSection'>
-        <div className="container-fluid">
-          <div className="row">
-            <div className="col">
-              <TopProducts tittle="Top Selling"/>
+      {/* pb-0 removes bottom padding on small screens, pb-md-4 restores it for desktop */}
+<section className='topProductsSection pt-3 pb-0 pb-md-4'>
+    <div className="container-fluid">
+        {/* g-3 adds spacing between the columns; use g-0 if you want no gap at all */}
+        <div className="row g-3">
+            
+            {/* col-6 = 2 columns per row on mobile */}
+            {/* col-lg-3 = 4 columns per row on desktop */}
+            <div className="col-6 col-lg-3">
+                <TopProducts tittle="Top Selling"/>
             </div>
-            <div className="col">
-              <TopProducts tittle="Trending Products"/>
+
+            <div className="col-6 col-lg-3">
+                <TopProducts tittle="Trending Products"/>
             </div>
-            <div className="col">
-              <TopProducts tittle="Recently Added"/>
+
+            <div className="col-6 col-lg-3">
+                <TopProducts tittle="Recently Added"/>
             </div>
-            <div className="col">
-              <TopProducts tittle="Top Rated"/>
+
+            <div className="col-6 col-lg-3">
+                <TopProducts tittle="Top Rated"/>
             </div>
-          </div>
+
         </div>
-      </section>
+    </div>
+</section>
 
       
 
