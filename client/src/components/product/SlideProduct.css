@@ -5,3 +5,36 @@
     margin-left: 10px !important;
 
 }
+
+/* Remove default Slick Slider gutters */
+.featuredSlider .slick-slide > div {
+    margin: 0;
+    padding: 0;
+}
+
+.featuredSlider .item {
+    background: #fff;
+    transition: all 0.3s;
+}
+
+/* Mobile specific styling */
+@media (max-width: 600px) {
+    .featuredSlider .info {
+        padding: 8px !important;
+    }
+    .featuredSlider .tittle {
+        font-size: 12px !important;
+        height: 32px;
+        line-height: 1.2;
+    }
+    .featuredSlider .price {
+        font-size: 14px;
+    }
+    /* Make the Add button smaller to fit the 50% width */
+    .featuredSlider .addBtn {
+        min-width: 30px !important;
+        width: 30px;
+        height: 30px;
+        padding: 0 !important;
+    }
+}
