@@ -13,3 +13,11 @@
     transform: scale(1.1);
     
 }
+@media (max-width: 767px) {
+    
+    .bannerSection .box{
+        height: auto !important;
+        width: auto !important;
+        
+    }
+}
