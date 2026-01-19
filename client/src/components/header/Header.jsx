@@ -24,6 +24,9 @@ import { MyContext } from '../../App';
 import { useCartContext } from "../../context/CartContext";
 import { fetchDataFromApi } from '../../utils/Api';
 import CircularProgress from '@mui/material/CircularProgress';
+import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
+import MenuIcon from '@mui/icons-material/Menu';
 
 
 
@@ -67,6 +70,7 @@ const Header = () => {
     'Bread & Juice'
   ]);
 
+  const { setIsDrawerOpen } = useContext(MyContext);
   const countryList = [];
 
   useEffect(()=>{
@@ -140,86 +144,96 @@ useEffect(() => {
 
     })
   }
+
+  
+
+const handleKeyDown = (e) => {
+    if (e.key === 'Enter') {
+        searchProducts();
+    }
+};
   
 
   return (
         <>
-        <div className="headerWrapper" ref={headerRef} >
-          <header >
-            <div className="container-fluid">
-              <div className="row align-items-center">
-                <div className="col-4 col-md-2 d-flex align-items-center lg:w-full ml-0 mr-0">
-                  <Link to="/">
-                    <img src={logo} alt="logo" className="img-fluid header-logo" />
-                  </Link>
-                </div>
-                <div className=" col-sm-4 col-md-4 mt-2 mt-md-0 ">
-            <div className="headerSearch d-flex align-items-center ">
-              <Select data={categories} placeholder={'All Categories'} icon={false}/>
-              
-              
-              <div className="w-full search">
-                <input type="text" placeholder='Search for Items...' onChange={onChangeValue}/>
-                {
-                  isLoading===true ? <CircularProgress/> : 
-                  <SearchOutlinedIcon className='searchIcon cursor' onClick={searchProducts}/>
-                }
-               
-                
-                
-              </div>
-
+       <div className="headerWrapper" ref={headerRef}>
+  <header className="py-4 border-bottom">
+    <div className="container-fluid">
+      <div className="row align-items-center">
+        {/* toggle bar appears here when screen is small*/}
+        <div className="col-2 d-lg-none text-end">
+                <IconButton onClick={() => setIsDrawerOpen(true)}>
+                    <MenuIcon />
+                </IconButton>
             </div>
-          </div>
+        {/* 1. LOGO: Takes 6 columns on mobile, 2 on desktop */}
+        <div className="col-4 col-md-2 d-flex align-items-center">
+          <Link to="/">
+            <img src={logo} alt="logo" className="img-fluid header-logo" style={{ maxHeight: '45px' }} />
+          </Link>
+        </div>
 
-          <div className='col-6 col-md-6 order-2 order-md-3'>
-            <div className=' d-flex align-items-center'>
-              <div className="countryWrapper d-none d-md-block">
-                <Select data={countryList} placeholder={'Your Location'} icon={<LocationOnOutlinedIcon style={{opacity:'0.6',fontSize:'16px'}}/>}/>
+        {/* 2. ACTIONS: Takes 6 columns on mobile, 6 on desktop. 
+            On mobile, this stays on the same line as the logo. */}
+        <div className="col-4 col-md-5 order-md-3">
+          <div className="d-flex align-items-center ">
+           <div className="countryWrapper d-none d-md-block">
+                <Select data={countryList} placeholder={'Your Location'} icon={<LocationOnOutlinedIcon style={{opacity:'0.6',fontSize:'18px'}}/>}/>
               </div>
-            
-                 <ul className=' list list-inline mb-0 header-tab'>
-                 {
-                    context.windowWidth > 992 && 
-                    <>
-                    
+          
+  <ul className="list list-inline mb-0 header-tab d-flex  gap-0">
+  
+  {/* WISHLIST: Visible on all screens, but text hidden on mobile */}
+  <li className='list-inline-item wishlist'>
+    <Link to='/wishlist' className='cart_link'>
+      <span className="d-flex align-items-center">
+        <div className="icon-container">
+          <FavoriteBorderOutlinedIcon />
+          <span className='badge bg-success rounded-circle p-1'>3</span>
+        </div>
+        {/* Hide text on screens smaller than 992px */}
+        {context.windowWidth > 992 && <span className="ms-2">Wishlist</span>}
+      </span>
+    </Link>
+  </li>
 
-                      <li className='list-inline-item wishlist'><span><FavoriteBorderOutlinedIcon />
-                        <span className='badge bg-success rounded-circle'>3
-                          </span>WishList</span>
-                          </li>
-                      </>
-                }
-                   
-                          
-                 
-                          
-                      
-                           <Link to='/cart' className='cart_link'>
-                           <li className=' list-inline-item cart' ><span ><ShoppingCartOutlinedIcon 
-                            />
-                        <span className='badge bg-success rounded-circle'>{myCart?.length}
-                          </span>Cart</span>
-                          </li>
-                          </Link>
-                          {
-                            context.isLogin !== true ? 
-                            <li className='list-inline-item signinTab'>
-                           <Link to='/signin'><Button className='btn-header-signin'>Sign in</Button></Link>
-                            </li> : 
+  {/* CART: Always visible */}
+  <li className='list-inline-item cart'>
+  <Link to='/cart' className='cart_link'>
+    {/* flex-column stacks them; flex-lg-row puts them side-by-side on desktop */}
+    <span className="d-flex flex-column flex-lg-row align-items-center justify-content-center">
+      
+      <div className="icon-container">
+        <ShoppingCartOutlinedIcon />
+        <span className='badge bg-success rounded-circle p-1'>
+          {myCart?.length}
+        </span>
+      </div>
 
-                             <ClickAwayListener onClickAway={()=>setisOpenDropDown(false)}>
-                           
-                          <li className='list-inline-item signinTab' onClick={()=>setisOpenDropDown(!isOpenDropDown)}><span><PersonOutlineOutlinedIcon/>
-                          {
-                            context.windowWidth > 992 && 
-                            <b className='customerName'> {context.user.name.substr(0,7)}</b>
-                           }
-                       </span>
-                        
-                        {
-                          isOpenDropDown!==false &&
-                          <ul className='dropDownMenu ml-auto'>
+      {/* ms-lg-2: margin-left on desktop | mt-1: margin-top on mobile */}
+      <span className="ms-lg-2 mt-1 mt-lg-0 label-text">Cart</span>
+      
+    </span>
+  </Link>
+</li>
+
+  {/* USER / SIGN IN */}
+  <li className="list-inline-item">
+    {context.isLogin !== true ? (
+      <Link to='/signin'>
+        <Button className='btn-header-signin'>
+           <PersonOutlineOutlinedIcon className="d-md-none" /> {/* Icon only for mobile */}
+           <span className="d-none d-md-inline">Sign in</span> {/* Text for desktop */}
+        </Button>
+      </Link>
+    ) : (
+      <ClickAwayListener onClickAway={() => setisOpenDropDown(false)}>
+        <div className="signinTab d-flex align-items-center" onClick={() => setisOpenDropDown(!isOpenDropDown)}>
+          <PersonOutlineOutlinedIcon />
+          {context.windowWidth > 992 && <b className='customerName ms-1'>{context.user.name.substr(0,7)}</b>}
+          
+          {isOpenDropDown && (
+             <ul className='dropDownMenu ml-auto'>
                             <li>
                               <Link to='/myaccount'><Button className='align-items-center'><PersonOutlineOutlinedIcon/>My Account</Button></Link>
                               <Link to='/orders'><Button><LocationOnOutlinedIcon/>My Order</Button></Link>
@@ -230,28 +244,42 @@ useEffect(() => {
 
                           </ul>
 
-                        }
-                        
-                          
-                          </li>
-                          </ClickAwayListener>
-                            
-                          }
-
-                          
-                           
-
-                          
-
-                  </ul>
-            </div>
-          </div>
-
+          )}
         </div>
+      </ClickAwayListener>
+    )}
+  </li>
+</ul>
+          </div>
+        </div>
+
+        {/* 3. SEARCH: Takes 12 columns on mobile (new line), 4 columns on desktop.
+            We use 'order-last' on mobile and 'order-md-2' for desktop. */}
+        <div className="col-12 col-md-5 mt-3 mt-md-0 order-last order-md-2">
+           <div className="headerSearch d-flex align-items-center ">
+            
+              <Select className='d-none d-md-block' data={categories} placeholder={'All Categories'} icon={false}/>
+            
+              <div className="w-full search">
+                <input type="text" placeholder='Search for Items...' onChange={onChangeValue} onKeyDown={handleKeyDown}/>
+                
+               
+                {isLoading ? (
+                <CircularProgress size={20} />
+            ) : (
+                <SearchOutlinedIcon className='cursor text-success' onClick={searchProducts}/>
+            )}
+                
+              </div>
+
+            </div>
+        </div>
+
       </div>
-    </header>
-    <Nav/>
     </div>
+  </header>
+  <Nav/>
+</div>
     
    
     </>
