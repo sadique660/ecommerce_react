@@ -1,0 +1,31 @@
+@media (max-width: 768px) {
+  .breadcrumb{
+    top: -50px;
+  }
+  .listingData{
+    padding-left: 0px !important;
+   
+  }
+  .listingData .row{
+    
+    width: 104%;
+    
+  }
+  .listingData .iconButton{
+    width: 60px !important;
+  }
+  .tabs{
+    margin-top: 0px;
+    
+  }
+  .rightContent{
+  max-width: 100% !important;
+  flex: 0 0 100% !important;
+}
+  .rightContent .productRow {
+    padding-top: 0px;
+  }
+   .rightContent .tabHead{
+    top: -30px !important;
+  }
+}
