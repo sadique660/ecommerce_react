@@ -21,7 +21,7 @@ const Cart = () => {
   const context = useContext(MyContext);
   useEffect(()=>{
       setCartData(myCart);
-    })
+    },[myCart])
   
   const tt = TotalPrice(myCart)* (0.05).toFixed(2);
   const RoundValue = Math.round(tt);
@@ -66,27 +66,24 @@ const Cart = () => {
 
          
         </div>
-        <div className="col-4">
-          <div className=" mt-4 border p-4">
-            <h6>Total Items : {TotalItem(myCart)}</h6>
-            <h6>Total Price : {TotalPrice(myCart)}</h6>
-             <h6>Shipping Fee : {ShippingFee(myCart)} </h6>
-             
-             <h6>GST ({Gst(myCart)+'%'}) : {RoundValue} </h6>
-             <hr/>
-             <h5>Grand Total : Rs. {grandTotal}</h5>
-             <hr/>
-            
-           <Link to={context.isLogin ? "/checkout" : "/signin"}>
-            <button className="btn btn-warning">
-              Proceed to Checkout
-            </button>
-          </Link>
+        <div className="col-12 col-lg-4">
+  <div className="mt-4 border p-4 cart-summary">
+    <h6>Total Items : {TotalItem(myCart)}</h6>
+    <h6>Total Price : {TotalPrice(myCart)}</h6>
+    <h6>Shipping Fee : {ShippingFee(myCart)}</h6>
+    <h6>GST ({Gst(myCart)+'%'}) : {RoundValue}</h6>
+    <hr />
+    <h5>Grand Total : Rs. {grandTotal}</h5>
+    <hr />
 
-            
-          </div>
+    <Link to={context.isLogin ? "/checkout" : "/signin"}>
+      <button className="btn btn-warning w-100">
+        Proceed to Checkout
+      </button>
+    </Link>
+  </div>
+</div>
 
-        </div>
       </div>
     </div>   
     

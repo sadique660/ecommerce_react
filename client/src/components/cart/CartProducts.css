@@ -73,3 +73,69 @@
     margin-left: 0px !important;
     color: black !important;
 }
+
+/* ===============================
+   CART ROW RESPONSIVE
+   =============================== */
+@media (max-width: 768px) {
+
+  /* Hide table header (already handled above usually) */
+  thead {
+    display: none;
+  }
+
+  /* Turn row into card */
+  .cart-row {
+    display: block;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 12px;
+    margin-left: 10px;
+    
+  }
+
+  .cart-row td {
+    display: block;
+    width: 100% !important;
+    text-align: left !important;
+    padding: 8px 0;
+    border: none;
+  }
+
+  /* Product info */
+  .cart-row .productBox {
+    align-items: center;
+  }
+
+  .cart-row .imgWrapper_cart img {
+    width: 60px;
+    height: 60px;
+  }
+
+  /* Price section */
+  .cart-row .newPrice {
+    font-size: 15px;
+  }
+
+  /* Quantity buttons center */
+  .cart-row .buttons {
+    justify-content: flex-start;
+  }
+
+  /* Subtotal highlight */
+  .cart-row .fw-bold {
+    font-size: 16px;
+    color: #198754;
+  }
+
+  /* Remove button */
+  .cart-row .btn_remove {
+    width: auto;
+    padding: 6px 10px;
+  }
+  .cartPage thead {
+    display: none;
+  }
+
+}
