@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react'
 import './Product.css'
-
+import Product1 from '../../assets/images/products/P1.jpg'
+import Product9 from '../../assets/images/products/P9.jpg'
 import Rating from '@mui/material/Rating';
 import Button from '@mui/material/Button';
 import {Link, useParams } from 'react-router-dom';
@@ -109,7 +110,7 @@ const { dispatch } = useCartContext(CartContext);
     <h5 className='hd mb-2 mb-md-0 mt-0'>Popular Products</h5>
 
     {/* Tabs wrapper: w-100 on mobile, col-md-8 on large screen */}
-    <div className='w-100 col-md-8 tabs'>
+    <div className='col-12 w-100 col-md-8 tabs'>
         <Tabs
             value={value}
             onChange={handleChange}
@@ -168,7 +169,16 @@ const { dispatch } = useCartContext(CartContext);
                         <span className='price'>₹{item.discountPrice}</span>
                         <span className='oldPrice d-none d-sm-inline ms-1'>₹{item.price}</span>
                     </div>
-                    <Button className='addBtn' onClick={() => { /* dispatch logic */ }}>
+                    <Button
+                          className="addBtn"
+                          onClick={() => {
+                            dispatch({ type: "Add", product: item });
+                            showAlert({data:item});
+                          }}
+                        >
+                          Add
+                        
+
                         <ShoppingCartOutlinedIcon style={{ fontSize: '18px' }}/>
                     </Button>
                 </div>
@@ -186,4 +196,3 @@ const { dispatch } = useCartContext(CartContext);
 }
 
 export default Product
-

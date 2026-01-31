@@ -157,4 +157,7 @@ height: 30px;
         height: 32px;
         padding: 0 !important;
     }
+    .productThumb:hover{
+box-shadow:none !important
+}
 }
