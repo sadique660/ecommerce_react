@@ -1,6 +1,14 @@
 @media (max-width: 768px) {
   .breadcrumb{
     top: -50px;
+    margin-top: -30px;
+  }
+  .breadcrumb h2{
+    margin-left: -10px;
+  }
+  .breadcrumb ul li{
+    margin-left: -10px;
+    padding-left: -20px;
   }
   .listingData{
     padding-left: 0px !important;
