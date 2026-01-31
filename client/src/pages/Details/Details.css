@@ -1,0 +1,140 @@
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    /* Prevent the main container from having too much padding */
+    
+    .productInfo h4{
+        font-size: 12px !important;
+    }
+    .priceSec {
+    display: flex;
+    align-items: center;
+    white-space: nowrap; /* Forces everything to stay on one line */
+}
+
+/* Big Price */
+.priceLarge {
+    font-size: 24px;
+    font-weight: 700;
+    flex-shrink: 0; /* Prevents the price from getting squashed */
+}
+
+/* The box containing % Off and Old Price */
+.priceMini {
+    display: flex;
+    flex-direction: column;
+    justify-content: left;
+    margin-left: 0px; /* Better spacing than ml-1 */
+    line-height: 1.2;
+}
+.productInfo .description{
+    font-size: 12px ;
+}
+.product_config ul li{
+    padding:0px;
+    padding-left: 0px;
+    width: auto;
+    font-weight: 700;
+
+}
+
+
+
+.detailPageTabs {
+        padding: 20px !important;
+    }
+
+    /* Tabs: Make them scrollable horizontally if there are many */
+    .customTabs ul {
+        display: flex;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 10px;
+    }
+
+    .customTabs ul li {
+        margin-right: 10px;
+        font-size: 12px !important;
+    }
+
+    /* Counter and Buttons */
+    .counterSection {
+        width: 100%; /* Full width on mobile */
+        justify-content: center;
+        margin-bottom: 15px;
+        font-size: 12px !important;
+    }
+
+    .btn_addtocart {
+        width: auto;
+        margin-bottom: 10px;
+        
+    }
+
+    /* Tables: Ensure they don't break the layout */
+    .table-responsive {
+        border: 0;
+    }
+
+    /* Reviews: Stack the user info and comment */
+    .reviewsCard {
+        flex-direction: column !important;
+        align-items: flex-start;
+    }
+    
+    .reviewsCard .info {
+        padding-left: 0 !important;
+        padding-top: 15px;
+    }
+
+
+    
+
+}
+
+/* =========================
+   MOBILE TABS FIX
+   ========================= */
+@media (max-width: 768px) {
+
+  /* Remove container padding ONLY for tabs */
+  .detailPageTabs{
+    width: 100% !important;
+    max-width: 100%;
+    margin-left: -10px;
+    background-color: brown;
+  }
+  .customTabs {
+    margin-left: -10px;
+    width: 95%;
+    padding-left: 0px;
+    padding-right: 0px;
+  }
+
+  /* Tabs row */
+  .customTabsList {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    overflow: hidden;        /* ✅ NO scrollbar */
+  }
+
+  /* Each tab equal width */
+  .customTabsList .list-inline-item {
+    flex: 1;
+    text-align: center;
+  }
+
+  .customTabsList .btn {
+    width: 100%;
+    white-space: nowrap;
+    font-size: 13px;
+    padding: 8px 6px;
+  }
+  .btn_compare{
+    display: none;
+  }
+}
+
+
