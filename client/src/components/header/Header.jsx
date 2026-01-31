@@ -230,7 +230,7 @@ const handleKeyDown = (e) => {
       <ClickAwayListener onClickAway={() => setisOpenDropDown(false)}>
         <div className="signinTab d-flex align-items-center" onClick={() => setisOpenDropDown(!isOpenDropDown)}>
           <PersonOutlineOutlinedIcon />
-          {context.windowWidth > 992 && <b className='customerName ms-1'>{context.user.name.substr(0,7)}</b>}
+          {context.windowWidth > 992 && <b className='customerName ms-1'>{context.user.name.substr(0,6)}</b>}
           
           {isOpenDropDown && (
              <ul className='dropDownMenu ml-auto'>
@@ -288,3 +288,4 @@ const handleKeyDown = (e) => {
 }
 
 export default Header
+
