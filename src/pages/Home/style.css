@@ -1,0 +1,23 @@
+.list-inline-item{
+    display: inline;
+    margin-left: auto;
+}
+.row .featuredProduct{
+    display: inline;
+}
+
+.bannerFeatured{
+    height: auto;
+    width: 100%;
+}
+/*
+.homeProdutRow2 .prodSlider .slick-current{
+  
+   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
+    
+}
+   */
+.topProductsSection{
+    padding: 35px 0px;
+
+}

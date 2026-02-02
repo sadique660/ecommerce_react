@@ -61,11 +61,16 @@ const CartReducer = (state, action) => {
   return updateTotals(state, updatedCart);
 }
 
-
+    /*
     case "SET_CART": {
       const newCart = action.payload || [];
       return updateTotals(state, newCart);
-      }
+      } */
+     case "SET_CART":
+    return {
+    ...state,
+      myCart: action.payload,
+    };
 
     case "Remove": {
       const newCart = state.myCart.filter((p) => p.id !== action.id);

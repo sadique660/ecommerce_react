@@ -59,3 +59,28 @@
     text-align: left !important;
     padding-left: 25px !important;
 }
+
+/* ===============================
+   MOBILE: FIX CART SUMMARY BOTTOM
+   =============================== */
+@media (max-width: 1000px) {
+
+  .cart-summary {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1050;
+    background: #f8f8f8;
+    border-top: 1px solid #ddd;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+    margin: 0;
+    border-radius: 0;
+    
+  }
+
+  /* Add space so table content is not hidden */
+  .cartPage {
+    padding-bottom: 220px; /* adjust based on summary height */
+  }
+}

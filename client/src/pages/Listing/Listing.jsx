@@ -18,6 +18,11 @@ import 'react-lazy-load-image-component/src/effects/blur.css';
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
 import { CartContext } from '../../context/CartContext';
 import { MyContext } from '../../App';
+import './Listing.css';
+import IconButton from '@mui/material/IconButton';
+import MenuIcon from '@mui/icons-material/Menu';
+import Drawer from '@mui/material/Drawer';
+import CloseIcon from '@mui/icons-material/Close';
 
 
 
@@ -33,11 +38,17 @@ const Listing = () => {
   const [productData, setProductData] = useState([]);
   const [catData, setCatData] = useState([]);
   const {id} = useParams();
+  const [loading, setLoading] = useState(false);
 
   const {dispatch} = useContext(CartContext); 
   const context = useContext(MyContext)
 
-  
+const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+const {isDrawerOpen1, setIsDrawerOpen1 } = useContext(MyContext);
+
+const toggleSidebar = () => {
+    setIsSidebarOpen(!isSidebarOpen);
+};
 
   useEffect(()=>{
     fetchDataFromApi(`/api/products?subCategoryId=${id}`).then((res)=>{
@@ -69,97 +80,170 @@ const Listing = () => {
            
 
 
-            <div className="listingData">
-              <div className="row">
-                <div className="col-md-2 sidebarWrapper">
-                  <Sidebar />
-                </div>
+          <div className="listingData">
+  <div className="row">
+    {/* Mobile Only: Menu Icon and Items Count in Same Line */}
+    <div className="col-12 d-lg-none d-flex align-items-center justify-content-between mb-0">
+      <div className="d-flex align-items-center">
+        <IconButton onClick={() => setIsDrawerOpen1(true)} className="mr-2 iconButton">
+          <MenuIcon />
+        </IconButton>
+        <p className='mb-0'>
+          We Found <span className='text-success'>{productData?.productList?.length}</span> Items for You!
+        </p>
+      </div>
+    </div>
 
-                <div className="col-md-10 rightContent homeProducts mt-0">
-                  <div className="topStrip d-flex align-items-center">
-                    <p className='mb-0'>We Found <span className='text-success'>{productData?.productList?.length}</span> Items for You!</p>
-                    <div className="ml-auto d-flex align-items-center">
-                      <div className="tab_">
-                        
-                        <Button className="btn_ w-0" onClick={()=>setisOpenDropDown(!isOpenDropDown)}>
-                          <GridViewOutlinedIcon/>Show: 50</Button>
-                        {
-                          isOpenDropDown!==false &&
-                        <ul className='dropDownMenu'>
-                            <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>50</Button></li>
-                            <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>100</Button></li>
-                            <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>150</Button></li>
-                            <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>200</Button></li>
-                            <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>All</Button></li>
+    {/* Sidebar - Hidden on mobile, shown via drawer */}
+    <div className={`col-md-3 col-lg-2 sidebarWrapper d-none d-md-block ${isSidebarOpen ? 'open' : ''}`}>
+      <Sidebar />
+    </div>
 
-                          </ul>
-                        }
-                      </div>
-                      <div className="tab_ ml-2 position-relative">
-                        <Button className="btn_ w-0" onClick={()=>setisOpenDropDown1(!isOpenDropDown1)}><FilterListOutlinedIcon/>
-                        Sort By: Featured</Button>
-                        {
-                          isOpenDropDown1!==false &&
-                        <ul className='dropDownMenu'>
-                            <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Featured</Button></li>
-                            <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Price: Low to High</Button></li>
-                            <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Price: High to Low</Button></li>
-                            <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Release Date</Button></li>
-                            <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Average Rating</Button></li>
+    {/* Mobile Drawer for Sidebar */}
+    <Drawer
+      anchor="left"
+      open={isDrawerOpen1}
+      onClose={() => setIsDrawerOpen1(false)}
+      
+    >
+       <IconButton onClick={() => setIsDrawerOpen1(false)} color="inherit">
+                        <CloseIcon />
+                 </IconButton>
+     <Sidebar/>
+    
+    </Drawer>
 
-                          </ul>
-                          }
-                      </div>
+    <div className="col-12 col-md-10 rightContent homeProducts mt-0">
+      {/* Desktop Only: Full Top Strip with Count + Filters */}
+      <div className="col-12 d-none d-md-flex topStrip align-items-center">
+        <p className='mb-0'>
+          We Found <span className='text-success'>{productData?.productList?.length}</span> Items for You!
+        </p>
+        <div className="ml-auto d-flex align-items-center">
+          <div className="tab_">
+            <Button className="btn_ w-0" onClick={()=>setisOpenDropDown(!isOpenDropDown)}>
+              <GridViewOutlinedIcon/>Show: 50
+            </Button>
+            {isOpenDropDown && (
+              <ul className='dropDownMenu'>
+                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>50</Button></li>
+                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>100</Button></li>
+                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>150</Button></li>
+                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>200</Button></li>
+                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>All</Button></li>
+              </ul>
+            )}
+          </div>
+          
+          <div className="tab_ ml-2 position-relative">
+            <Button className="btn_ w-0" onClick={()=>setisOpenDropDown1(!isOpenDropDown1)}>
+              <FilterListOutlinedIcon/>Sort By: Featured
+            </Button>
+            {isOpenDropDown1 && (
+              <ul className='dropDownMenu'>
+                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Featured</Button></li>
+                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Price: Low to High</Button></li>
+                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Price: High to Low</Button></li>
+                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Release Date</Button></li>
+                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Average Rating</Button></li>
+              </ul>
+            )}
+          </div>
+        </div>
+      </div>
 
-                    </div>
+      {/* Mobile Only: Filter Controls - Below the header */}
+      <div className=" col-12 mt-0 d-flex d-md-none align-items-center mb-3 tabHead ">
+        <div className="tab_ flex-fill mr-1">
+          <Button 
+            className="btn_ w-100 text-truncate px-2" 
+            onClick={()=>setisOpenDropDown(!isOpenDropDown)}
+            style={{ fontSize: '0.85rem' }}
+          >
+            <GridViewOutlinedIcon style={{ fontSize: '18px', marginRight: '4px' }}/>
+            Show: 50
+          </Button>
+          {isOpenDropDown && (
+            <ul className='dropDownMenu'>
+              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>50</Button></li>
+              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>100</Button></li>
+              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>150</Button></li>
+              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>200</Button></li>
+              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>All</Button></li>
+            </ul>
+          )}
+        </div>
+        
+        <div className="tab_ flex-fill ml-1 position-relative">
+          <Button 
+            className="btn_ w-100 text-truncate px-2" 
+            onClick={()=>setisOpenDropDown1(!isOpenDropDown1)}
+            style={{ fontSize: '0.85rem' }}
+          >
+            <FilterListOutlinedIcon style={{ fontSize: '18px', marginRight: '4px' }}/>
+            Sort: Featured
+          </Button>
+          {isOpenDropDown1 && (
+            <ul className='dropDownMenu'>
+              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Featured</Button></li>
+              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Price: Low to High</Button></li>
+              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Price: High to Low</Button></li>
+              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Release Date</Button></li>
+              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Average Rating</Button></li>
+            </ul>
+          )}
+        </div>
+      </div>
 
-                  </div>
-                  <div className="productRow">
-                    {/*<Product />*/}
-                    {
-                      productData?.productList?.length!==0 && productData?.productList?.map((item, index)=>{
-                        return(
-                          <div className='item' key={index}>
-            <div className='productThumb'>
-              <div className="imgWrapper">
-                  <Link to={`/product/details/${item.id}`} singleData={item}>
-                  
-                  <LazyLoadImage
-                      className='w-100'
-                      alt="images"
-                      src={item.images[0]} // use normal <img> attributes as props
-                      effect="blur"
-                       />
-                  </Link>
-              </div>
-            <div className="info">
-              <span className='d-block catName'>{item.category.name}</span>
-              <p className='tittle'><Link>{item.name.substr(0,28)+'...'} </Link> </p>
-
-              <Rating name="half-rating-read" defaultValue={item.rating} precision={0.5} readOnly />
-              <span className='brand d-block text-g'>By <Link>{item.brand}</Link></span>
-              <div className='d-flex align-items-center'>
-                  <div className="d-flex align-items-center">
-                    <span className='price'>₹{item.discountPrice} </span> 
-                    <span className='oldPrice'>₹{item.price}</span>
-                  </div>
-            
-
-                </div>
-                <Button className='ml-auto'  onClick={()=>dispatch({type:"Add", product:item})}>
-                <ShoppingCartOutlinedIcon/>Add</Button>
-              </div>
-            </div> 
-           </div>
-                        )
-                      })
-                    }
-                  </div>
-                  
-                </div>
-              </div>
-
+      {/* Products Grid */}
+      
+      <div className="productRow row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-0">
+  {loading && (<h3>Loading...</h3>)}
+  
+  {productData?.productList?.length!==0 && productData?.productList?.map((item, index)=>{
+    return (
+      <div className="col border" key={index}>
+        <div className='productThumb' style={{ border: 'none' }}> {/* Remove individual thumb border to prevent double borders */}
+            <div className="imgWrapper">
+                <Link to={`/product/details/${item.id}`}>
+                    <LazyLoadImage className='w-100' src={item.images[0]} effect="blur" />
+                </Link>
             </div>
+            
+            <div className="info p-2">
+                <span className='d-block catName'>{item.category.name}</span>
+                <p className='tittle'>
+                    <Link>{item?.name?.length > 20 ? item?.name?.slice(0, 20) + "..." : item?.name}</Link>
+                </p>
+                <Rating name="half-rating-read" defaultValue={item.rating} precision={0.5} readOnly size="small" />
+                
+                <div className='d-flex align-items-center justify-content-between mt-2'>
+                    <div className="priceWrapper">
+                        <span className='price'>₹{item.discountPrice}</span>
+                        <span className='oldPrice d-none d-sm-inline ms-1'>₹{item.price}</span>
+                    </div>
+                    <Button
+                          className="addBtn"
+                          onClick={() => {
+                            dispatch({ type: "Add", product: item });
+                            showAlert({data:item});
+                          }}
+                        >
+                          Add
+                        
+
+                        <ShoppingCartOutlinedIcon style={{ fontSize: '18px' }}/>
+                    </Button>
+                </div>
+            </div>
+        </div>
+      </div>
+    );
+  })}
+</div>
+    </div>
+  </div>
+</div>
 
         </div>
 

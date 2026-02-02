@@ -1,0 +1,23 @@
+.bannerSection{
+    padding: 25px 0px;
+    
+}
+.bannerSection .box{
+    overflow: hidden;
+    border-radius: 15px;
+    cursor: pointer;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
+
+}
+.bannerSection .box:hover img{
+    transform: scale(1.1);
+    
+}
+@media (max-width: 767px) {
+    
+    .bannerSection .box{
+        height: auto !important;
+        width: auto !important;
+        
+    }
+}

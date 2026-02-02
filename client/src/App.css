@@ -15,7 +15,7 @@
         width: 100% !important;
         margin-left: 0px !important;
         margin-right: 0px !important;
-        padding: 5px 25px 25px !important;
+        padding: 5px 15px  !important;
     }
 }
 body{
@@ -121,6 +121,7 @@ body{
   max-width: 80% !important;
   flex: 0 0 80% !important;
 }
+
 .sidebarWrapper{
   max-width: 20% !important;
   flex: 0 0 20% !important;
@@ -747,4 +748,145 @@ product css start
   width: 40% !important;
   margin-left: auto !important;
 }
+@media (max-width: 768px) {
+    /* Prevent the main container from having too much padding */
+    
+    .detailsPage {
+        width: 100% !important;
+        margin-left: 0px !important;
+        margin-right: 0px !important;
+        padding: 0px 0px  !important;
+       
+        
+    }
+    .detailsContainer{
+       width: 100% !important;
+       min-width: 100% !important;
+        margin-left: 5px !important;
+        margin-right: 0px !important;
+        padding: 0px 0px  !important;
+       padding-left: 10px !important;
+
+    }
+    
+    .breadcrumbWrapper{
+      max-width: 95% !important;
+      padding-left: 30px !important;
+      height: 70px !important;
+      justify-content: center;
+      margin-left: 20px;
+      margin-top: 0px !important;
+      align-items: center !important;
+      vertical-align: top !important;
+    }
+  }
+
+  .productZoom {
+  width: 100%;
+  max-width: 100%;
+  margin-bottom: 15px;
+  height:400px;
+}
+
+.productZoom img {
+  width: 100%;
+  height: auto;
+  max-height: 420px;
+  object-fit: contain;
+}
+
+
+/* Thumbnail slider */
+.zoomSlider .item {
+  padding: 5px;
+  cursor: pointer;
+}
+
+.zoomSlider img {
+  border: 2px solid transparent;
+  border-radius: 6px;
+}
+
+.zoomSlider img.activeThumb {
+  border-color: #000;
+}
+
+/* Mobile spacing */
+@media (max-width: 576px) {
+  .productZoom {
+    margin-bottom: 10px;
+  }
+}
+
+/* ===========================
+   MOBILE & TABLET ONLY
+   =========================== */
+@media (max-width: 768px) {
+
+  /* Tabs buttons scroll instead of wrapping */
+  .detailPageTabs{
+    overflow-x: hidden;
+    width: 95% !important;
+  }
+  .customTabs ul {
+    display: flex;
+    overflow-x: auto;
+    white-space: nowrap;
+    padding-bottom: 10px;
+   
+  }
+
+  .customTabs ul li {
+    flex: 0 0 auto;
+  }
+
+  .customTabs ul li button {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+
+  /* Card padding fix */
+  .detailPageTabs {
+    padding: 5px !important;
+  }
+
+  /* Reviews stack vertically */
+  .reviewsCard {
+    flex-direction: column !important;
+    text-align: left;
+  }
+
+  .reviewsCard .image {
+    margin-bottom: 10px;
+  }
+
+  /* Review image fix */
+  .reviewsCard img {
+    width: 45px;
+    height: 45px;
+    object-fit: cover;
+  }
+
+  /* Review content spacing */
+  .reviewsCard .info {
+    padding-left: 0 !important;
+  }
+
+  /* Table scroll instead of breaking */
+  .tabContent table {
+    min-width: 600px;
+  }
+
+  /* Rating column moves below */
+  .rating1 {
+    margin-top: 30px;
+  }
+
+  /* Form spacing */
+  .reviewForm textarea {
+    min-height: 120px;
+  }
+}
+
+
 

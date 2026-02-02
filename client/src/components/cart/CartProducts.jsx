@@ -63,10 +63,10 @@ const CartProducts = ({ product }) => {
 
   return (
     <div>
-      <div className="table-responsive w-100 mt-0">
+      <div className="table w-100 mt-0">
         <table className="table align-middle mt-0 pt-0">
           <tbody className="tbody">
-            <tr className="text-center">
+            <tr className="text-center cart-row">
               <td className="text-start" style={{ width: "280px" }}>
                 <div className="d-flex productBox">
                   <div className="imgWrapper_cart mr-3 mb-0">

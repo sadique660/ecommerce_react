@@ -1,0 +1,30 @@
+.mobileNav{
+    background: #faf7f7 !important;
+    position: fixed !important;
+    width: 100% !important;
+    z-index: 100 !important;
+}
+.mobileNav button{
+    flex-direction: column;
+    width: 20% !important;
+    align-items: center !important;
+    box-shadow: #000;
+}
+.mobileNav button svg{
+    align-items: center !important;
+    font-size: 20px !important;
+    color: rgb(8, 8, 8);
+    justify-content: center !important;
+    text-align: center !important;
+    text-shadow: #cac4c4;
+}
+.mobileNav button .text-xs{
+    color: #000 !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    text-transform: capitalize;
+    font-size: 12px !important;
+}
+.mobileNav a.isActive button .text-xs, .mobileNav a.isActive svg {
+  color: rgb(233, 16, 106) !important;
+}

@@ -10,7 +10,12 @@ import banner8 from '../../assets/images/banner8.jpg'
 import { MyContext } from '../../App';
 import { Link } from 'react-router-dom';
 import { fetchDataFromApi } from '../../utils/Api';
+import './Sidebar.css';
 
+import Drawer from '@mui/material/Drawer';
+import IconButton from '@mui/material/IconButton';
+import MenuIcon from '@mui/icons-material/Menu';
+import CloseIcon from '@mui/icons-material/Close';
 
 
 
@@ -22,6 +27,7 @@ const Sidebar = () => {
     const [catData, setCatData] = useState([]);
     const [catName, setCatName] = useState([]);
     const context = useContext(MyContext); 
+    const { isDrawerOpen, setIsDrawerOpen } = useContext(MyContext);
     //const catid='';
 
 
@@ -59,13 +65,18 @@ const Sidebar = () => {
         <div className="sidebar">
             <div className='card border-0 shadow'>
                 <h5>Category</h5>
+
+               
                 {
                     context.catData?.categoryList?.length!==0 && context.catData?.categoryList?.map((item, index)=>{
                         return(
                  <div className="catList" key={index}>
                     <Link  onClick={()=>getCatId(item.name)}>
                     <div className="catItem d-flex align-items-center">
-                        <span className='img'><img src={item.images?.[0]} alt="" width={10} /></span>
+                        <span className='img'>
+    {/* Increased width from 10 to 25-30 for better visibility on mobile */}
+                            <img src={item.images?.[0]} alt={item.name} width={30} style={{objectFit: 'contain'}} />
+                        </span>
                         <h6 className='mb-0 ml-3'>{item?.name}</h6>
                         
                     </div>
@@ -130,6 +141,9 @@ const Sidebar = () => {
             </div>
             <img src={banner8} alt="" className='w-100' />
         </div>
+
+        {/* --- MOBILE DRAWER CONTENT --- */}
+                
     </>
   )
 }

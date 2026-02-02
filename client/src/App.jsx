@@ -48,6 +48,7 @@ const App = () => {
   const [searchData, setSearchData] = useState([]);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isDrawerOpen1, setIsDrawerOpen1] = useState(false);
   const [cartData, setCartData] = useState({
             // productTitle:'',
             // image:'',
@@ -96,14 +97,35 @@ const App = () => {
 
         
         getCountry('https://countriesnow.space/api/v0.1/countries/');
-          
-        fetchDataFromApi('/api/cart/').then((res)=>{
-        setCartItems(res)
-        console.log("ye lo 1--", cartItems);
-        })
+        //const res = await fetchDataFromApi(`/api/cart?userId=${user.userId}`); 
+        
          
         
     },[])
+
+     useEffect(() => {
+      const storedUser = localStorage.getItem("user");
+      if (!storedUser) return; // Exit early if no user exists
+    
+      const user = JSON.parse(storedUser);
+    
+      const loadCart = async () => {
+        try {
+          // Use a template literal and ensure userId exists
+          if (user?.userId) {
+            fetchDataFromApi(`/api/cart?userId=${user.userId}`).then((res)=>{
+             setCartItems(res); 
+             
+            });
+            
+          }
+        } catch (err) {
+          console.error("Error fetching cart:", err);
+        }
+      };
+    
+      loadCart();
+    }, []);
 
      useEffect(()=>{
           const token = localStorage.getItem("token");
@@ -149,10 +171,10 @@ const App = () => {
             setCartData({
             productTitle:data.data?.name,
             image:data.data?.images?.[0],
-            rating:3,
+            rating:data.data?.rating,
             price:data.data?.discountPrice,
             quantity:1,
-            subTotal:1,
+            subTotal:data.data?.discountPrice,
             productId:data.data?.id,
             userId:user?.userId,
             vendorId:data.data?.vendorId
@@ -230,6 +252,8 @@ const App = () => {
     windowWidth,
     isDrawerOpen,
     setIsDrawerOpen,
+    isDrawerOpen1,
+    setIsDrawerOpen1,
 
   }
   return (

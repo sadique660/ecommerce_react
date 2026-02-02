@@ -29,6 +29,7 @@ import axios from 'axios';
 import { fetchDataFromApi, postData } from '../../utils/Api';
 import LastViewdProducts from '../../components/product/LastViewdProducts';
 import { MyContext } from '../../App';
+import './Details.css';
 
 
 
@@ -88,7 +89,7 @@ const Details = () => {
       slidesToShow: 5,
       slidesToScroll: 1,
       Fade:false,
-      arrows:true
+      arrows: context.windowWidth <  720 ? false : true,
     };
     var relatedProducts = {
         dots: false,
@@ -169,8 +170,16 @@ const Details = () => {
                 <div className="col-md-5">
                   
                   <div className="productZoom">
-                    <InnerImageZoom zoomType='hover' zoomScale='1' src={data?.images?.[0]}  />
+                    <InnerImageZoom
+                      src={data?.images?.[0]}
+                      zoomType="hover"
+                      zoomScale={1.5}
+                      fullscreenOnMobile={true}
+                      hideHint={true}
+                      alt="Product image"
+                    />
                   </div>
+
 
                   <Slider {...settings} className='zoomSlider'>
                     <div className="item">
@@ -196,21 +205,21 @@ const Details = () => {
                   </Slider>
                     
                 </div>
-                <div className="col-md-7 productInfo">
+                <div className="col-12 col-lg-7 productInfo">
                   <h4>{data?.name}</h4>
                    <div className="d-flex align-items-center">
                     <Rating name="read-only" value={data?.rating} readOnly />
                      <span className='text-success'>(32 Reviews)</span>
                    </div>
-                   <div className="priceSec d-flex align-items-center">
-                    <span className='text-g priceLarge'>Rs. {data?.discountPrice}</span>
-                    <div className="ml-1 d-flex flex-coloumn priceMini">
-                      <span className='text-org'>{data?.discount}% Off</span>
-                      <span className='priceOld'>Rs {data?.price}</span>
-                    </div>
-
-                   </div>
-                   <p>{data?.description}
+                   <div className="col-12 priceSec d-flex align-items-center flex-nowrap">
+    <span className='text-g priceLarge'>Rs. {data?.discountPrice}</span>
+    
+    <div className="ml-2 d-flex flex-column priceMini">
+        <span className='text-org'>{data?.discount}% Off</span>
+        <span className='priceOld'>Rs {data?.price}</span>
+    </div>
+</div>
+                   <p className='description'>{data?.description}
                     </p>
                     <div className="product_config d-flex align-items-center">
                       {data.category?.name === 'Fashion' && <span>Size</span>}
@@ -263,40 +272,39 @@ const Details = () => {
                       </ul>
                   </div>
 
-                  <div className="addCartSection pt-3 pb-3 d-flex align-items-center">
-                    <div className="counterSection">
-                      <input type="number" value={inputValue} />
-                      <span className='arrow plus' onClick={plus}><KeyboardArrowUpIcon/></span>
-                      <span className='arrow minus' onClick={minus}><KeyboardArrowDownIcon/></span>
-
-                    </div>
-                    
-                    <div className="addToCart">
-                    
-                   <button className='btn_addtocart' onClick={()=>
-                                     {
-                                       dispatch({type:"Add", product:data})
-                                       showAlert({data:data});
-                                     }
-                                     }>
-                    <ShoppingCartOutlinedIcon/>Add to Cart</button>
-                    
-                       <button className='btn_heart'><FavoriteBorderOutlinedIcon/></button>
-                       <button className='btn_compare'><CompareArrowsOutlinedIcon/></button>
-                    </div>
-                    
-                  </div>
+                  <div className="addCartSection pt-3 pb-3 d-flex align-items-center flex-nowrap">
+    {/* Counter stays fixed size */}
+    <div className="counterSection">
+        <input type="number" value={inputValue} readOnly />
+        <span className='arrow plus' onClick={plus}><KeyboardArrowUpIcon/></span>
+        <span className='arrow minus' onClick={minus}><KeyboardArrowDownIcon/></span>
+    </div>
+    
+    {/* Buttons container forced to stay in one line */}
+    <div className="addToCart d-flex align-items-center flex-nowrap ml-2">
+        <button className='btn_addtocart' onClick={() => {
+            dispatch({type:"Add", product:data});
+            showAlert({data:data});
+        }}>
+            <ShoppingCartOutlinedIcon/>
+            <span className="btn-text">Add to Cart</span>
+        </button>
+        
+        <button className='btn_heart'><FavoriteBorderOutlinedIcon/></button>
+        <button className='btn_compare'><CompareArrowsOutlinedIcon/></button>
+    </div>
+</div>
                 </div>
               </div>
 
-              <div className="card mt-5 p-5 detailPageTabs">
-                <div className="customTabs">
+              <div className="col-12 pl-0card mt-5 p-5 detailPageTabs">
+                <div className="col-12 customTabs">
                   <ul className='list list-inline'>
                     <li className='list- inline-item'>
                       <Button className={`${activeTabs === 0 && 'active'}`} onClick={()=>setActiveTabs(0)}>Description</Button>
                     </li>
                     <li className='list- inline-item'>
-                      <Button className={`${activeTabs === 1 && 'active'}`} onClick={()=>setActiveTabs(1)}>Additional Information</Button>
+                      <Button className={`${activeTabs === 1 && 'active'}`} onClick={()=>setActiveTabs(1)}> Information</Button>
                     </li>
                     <li className='list- inline-item'>
                       <Button className={`${activeTabs === 2 && 'active'}`} onClick={()=>setActiveTabs(2)}>Review(30)</Button>
@@ -579,8 +587,8 @@ const Details = () => {
 
               </div>
 
-              <div className="relatedProducts pt-5 pb-2">
-                <h6 className='hd'>Related Products</h6>
+              <div className="relatedProducts pt-2 pb-2">
+                <h6 className='hd'>You might also like</h6>
                 {
                   relatedProductsData?.length !==0 && <RelatedProduct tittle="REALTED PRODUCTS" 
                   data={relatedProductsData} />

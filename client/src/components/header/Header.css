@@ -199,7 +199,7 @@ header .signinTab svg {
         display: flex;
         justify-content: space-around; /* Even spacing on mobile */
     }
-
+    
     header .wishlist, 
     header .cart, 
     header .signinTab {

@@ -1,0 +1,48 @@
+/* =========================
+   LOGIN PAGE RESPONSIVE
+   ========================= */
+
+
+
+/* =========================
+   MOBILE FIX
+   ========================= */
+@media (max-width: 768px) {
+
+  .loginSection {
+    padding: 15px;
+    align-items: flex-start;
+    margin-left: -10px;
+    margin-top: 10px;
+  }
+
+  .loginBox {
+    width: 100%;
+    max-width: 100%;
+    padding: 20px !important;
+  }
+
+  /* Buttons full width */
+  .signin,
+  .cancel {
+    width: 100%;
+    margin-bottom: 10px;
+  }
+
+  /* Google button full width */
+  .loginBox .form-control1 button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Reduce logo size */
+  .logo {
+    max-width: 140px;
+  }
+
+  /* Forgot password center */
+  .forgotpassword {
+    display: block;
+    text-align: center;
+  }
+}

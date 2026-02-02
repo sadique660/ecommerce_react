@@ -12,6 +12,7 @@ import google_icon from '../../assets/images/google_iconF.png'
 import TextField from '@mui/material/TextField';
 import CircularProgress from '@mui/material/CircularProgress';
 import { postData } from '../../utils/Api';
+import './SignIn.css';
 
 
 const SignIn = () => {
@@ -143,9 +144,10 @@ const SignIn = () => {
   return (
     <>
     <img src={pattern} className='loginPattern' />
-    <section className='section '>
+   <section className="section loginSection">
       <div className='container'>
-         <div className='box card p-3 shadow border-1 '>
+         <div className="box card p-3 shadow border-1 loginBox">
+
             <div className='text-center'>
                <img className='logo mb-3 mt-3' src={logo} />
               </div>
