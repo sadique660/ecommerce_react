@@ -25,7 +25,7 @@ const Sidebar = () => {
     <div className='sidebar'>
       <ul>
         <li>
-            <Link to='/'><Button className={`w-100 ${activeTab===0 ? 'active': ''}`} onClick={()=>isOpenSubMenu(0)}>
+            <Link to='/dashboard'><Button className={`w-100 ${activeTab===0 ? 'active': ''}`} onClick={()=>isOpenSubMenu(0)}>
             <span className='icon'>
                 <TbLayoutDashboardFilled />
                 </span>Dashboard
