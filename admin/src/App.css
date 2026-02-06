@@ -13,8 +13,8 @@ body.dark .main .content{background: #071739 !important;}
 header{width: 100%; height: 80px; position: fixed; top: 0px; left: 0px; z-index: 1000; background: #fff !important; }
 body.dark header{background: #112143 !important;}
 header .logo{text-decoration: none;}
-header .logo img{width: 60px; }
-header .logo .logo_text{font-size: 28px; color: #000; text-decoration: none; font-weight: 700; opacity: 0.7;}
+header .logo img{width: 40px; }
+header .logo .logo_text{font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif; font-size: 28px; color: #000; text-decoration: none; font-weight: 700; opacity: 0.7;}
 body.dark header .logo .logo_text{font-size: 28px; color: #fff; text-decoration: none; font-weight: 700; opacity: 0.7;}
 header .row{margin: 10px !important; width: 100%; display:inline;}
 header .part1{justify-content: center;}
@@ -69,22 +69,22 @@ body.dark .dropdown_list .head h5{color: #fff; opacity: 0.8;}
 .main .sidebarWrapper{width: 20%; flex: 0 0 20%; transition: all 0.2s ;}
 .main .sidebarWrapper.toggle{width: 0%; flex: 0 0 0%; transition: all 0.2s ;}
 .main .sidebarWrapper.toggle .sidebar{left: -100% !important; transition: all 0.2s ease-in-out;}
-.main .sidebarWrapper .sidebar{width: 20%; height: 100vh; position: fixed; top: 80px; left: 0px; max-height: calc(100% - 80px); overflow-y: scroll; overflow-x: hidden;padding-bottom: 40px; }
+.main .sidebarWrapper .sidebar{ border-right: 1px solid rgba(0,0,0,0.1);  width: 20%; height: 100vh; position: fixed; top: 80px; left: 0px; max-height: calc(100% - 80px); overflow-y: scroll; overflow-x: hidden;padding-bottom: 40px; }
 body.dark .main .sidebarWrapper .sidebar{background: #112143;}
 .main .sidebarWrapper .sidebar::-webkit-scrollbar{width: 3px !important; height: 40px !important;}
 .main .sidebarWrapper .sidebar::-webkit-scrollbar-thumb{background: transparent !important;}
 .main .sidebarWrapper:hover .sidebar::-webkit-scrollbar{background: #0858f7 !important;}
 .main .sidebarWrapper .sidebar ul{margin-bottom: 0px; padding: 10px 15px;}
 .main .sidebarWrapper .sidebar ul li{list-style: none;}
-.main .sidebarWrapper .sidebar ul button:hover{background: #f1f1f1 !important; border-radius: 20px !important; }
+.main .sidebarWrapper .sidebar ul button:not(.active):hover{background: #f1f1f1 !important; border-radius: 10px !important; }
 body.dark .main .sidebarWrapper .sidebar ul button{color: #fff; opacity: 0.8;}
-body.dark .main .sidebarWrapper .sidebar ul button:hover{background: #c1c0f7 !important; color: #000 !important; border-radius: 20px !important;}
+body.dark .main .sidebarWrapper .sidebar ul button:hover{background: #c1c0f7 !important; color: #000 !important; border-radius: 10px !important;}
 body.dark .main .sidebarWrapper .sidebar ul button:hover svg{color: #000;}
 body.dark .main .sidebarWrapper .sidebar ul button svg{color: #fff;}
-.main .sidebarWrapper .sidebar ul button.active{background:#d8cccc; border-radius: 20px !important;}
-body.dark .main .sidebarWrapper .sidebar ul button.active{background: #fff !important; color: #292929; font-weight: 600; border-radius: 20px !important;}
+.main .sidebarWrapper .sidebar ul button.active{background:#128585; border-radius: 10px !important;color: #f0f0f0;}
+body.dark .main .sidebarWrapper .sidebar ul button.active{background: #fff !important; color: #292929; font-weight: 600; border-radius: 10px !important;}
 .main .sidebarWrapper .sidebar ul button.active .arrow{transform: rotate(90deg);}
-.main .sidebarWrapper .sidebar ul li button.active .icon svg{color: #0858f7 !important;}
+.main .sidebarWrapper .sidebar ul li button.active .icon svg{color: #f70d0d !important;}
 .main .sidebarWrapper .sidebar ul button{color: #000; text-align: left; padding: 12px 10px; align-items: center; justify-content: left; border-radius: 0px !important; text-transform: capitalize; font-weight: 600 !important; font-size: 14px !important;font-family: "Open Sans", sans-serif !important;}
 .main .sidebarWrapper .sidebar ul button .icon{display: flex; align-items: center; margin-right: 10px; justify-content: center; width: 25px; height: 25px;}
 .main .sidebarWrapper .sidebar ul button .icon svg{color: #000; opacity: 0.8; font-size: 20px;}
