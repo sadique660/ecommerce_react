@@ -7,8 +7,7 @@
     },
     
     phoneNumber: {
-        type : Number,
-        required:true
+        type : Number
         },
     
     address : {
@@ -29,7 +28,7 @@
     },
     email : {
         type : String,
-        required:true
+        default: ''
     },
     userId : {
         type : String,
@@ -40,6 +39,8 @@
             productId:{
                 type:String
             },
+            variantId:{ type:String, default:'' },
+            variantLabel:{ type:String, default:'' },
             productTitle:{
                 type: String
             },

@@ -1,64 +1,64 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { useCartContext } from "../../context/CartContext";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import "./CartProducts.css";
 import { Link } from "react-router-dom";
 import Rating from "@mui/material/Rating";
-import { fetchDataFromApi, deleteData } from "../../utils/Api";
+import { deleteData } from "../../utils/Api";
 
 const CartProducts = ({ product }) => {
   // use the custom hook without passing an argument
   const { myCart, dispatch } = useCartContext();
-  const [cartData, setCartData] = useState([]);
 
   // Helpers to get consistent id/productId
-  const itemId = product?.id ?? product?.productId; // prefer id but fall back to productId
+  const itemId = product?.productId ?? product?.product?.id ?? product?._id ?? product?.id;
+  const matchesThisRow = (item) =>
+    [item?._id, item?.id, item?.productId].some((key) => key != null && String(key) === String(itemId)) &&
+    String(item?.variantId || item?.variantLabel || '') === String(product?.variantId || product?.variantLabel || '');
   const qty = product?.quantity ?? 1;
   const unitPrice = Number(product?.price) || 0;
 
   const Increase = (id) => {
-    const index = myCart.findIndex((p) => p.id === id);
+    const index = myCart.findIndex(matchesThisRow);
     if (index === -1) return;
     const item = myCart[index];
     const currentQty = item.quantity || 1;
-    if (currentQty < 10) {
-      dispatch({ type: "Increase", id });
+    const stockLimit = Number(item.countInStock) > 0 ? Math.min(10, Number(item.countInStock)) : 10;
+    if (currentQty < stockLimit) {
+      dispatch({ type: "Increase", id, variantId: item.variantId, variantLabel: item.variantLabel, matchVariant: true });
       console.log("Increased: " + id);
     }
   };
 
   const Decrease = (id) => {
-    const index = myCart.findIndex((p) => p.id === id);
+    const index = myCart.findIndex(matchesThisRow);
     if (index === -1) return;
     const item = myCart[index];
     const currentQty = item.quantity || 1;
     if (currentQty > 1) {
-      dispatch({ type: "Decrease", id });
+      dispatch({ type: "Decrease", id, variantId: item.variantId, variantLabel: item.variantLabel, matchVariant: true });
       console.log("Decreased: " + id);
     }
   };
 
-  // Pass id to handler and call API with id (or productId if your backend expects that shape)
-  const removeItem = async (id) => {
-    // find the item locally (safety)
-    const index = myCart.findIndex((p) => p.id === id || p.productId === id);
+  const removeItem = (id) => {
+    const index = myCart.findIndex(matchesThisRow);
     const item = index !== -1 ? myCart[index] : null;
+    if (!item) return;
 
-    // choose API id param: prefer item.productId if available, else id
-    const apiParam = item?.id ?? id;
-    
-    try {
-      // call server to remove the item
-      await deleteData(`/api/cart/${apiParam}`, {
-        method: "DELETE",
-      });
+    // Remove it immediately; the request continues in the background.
+    dispatch({ type: "Remove", id: item.productId ?? item.id ?? id, variantId: item.variantId, variantLabel: item.variantLabel, matchVariant: true });
 
-      // update global cart state (reducer expects the id used in state, which is `id`)
-      dispatch({ type: "Remove", id });
-    } catch (err) {
+    // Mongo cart documents have their own _id. Local-only cart entries need
+    // no server request and remain persisted by the cart context.
+    const apiParam = item?.cartItemId;
+    if (!apiParam) return;
+
+    deleteData(`/api/cart/${apiParam}`).catch((err) => {
       console.error("Failed to remove item:", err);
+      dispatch({ type: "Restore", item });
       alert("Error removing item!");
-    }
+    });
   };
 
   return (
@@ -93,6 +93,7 @@ const CartProducts = ({ product }) => {
                         25
                       ) + "..."}
                     </h6>
+                    {product?.variantLabel && <small className="cart-variant-label">Option: {product.variantLabel}</small>}
 
                     <Rating
                       name="half-rating-read"
@@ -109,7 +110,7 @@ const CartProducts = ({ product }) => {
                   <span className="newPrice text-danger fw-bold">
                     Rs.{product?.price}
                   </span>
-                  <del className="oldPrice small text-muted">Rs.{unitPrice}</del>
+                      <del className="oldPrice small text-muted">Rs.{product?.regularPrice ?? unitPrice}</del>
                 </div>
               </td>
 

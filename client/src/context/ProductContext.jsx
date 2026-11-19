@@ -5,8 +5,9 @@ import reducer from "../reducer/ProductReducer";
 const AppContext = createContext();
 
 
-const API = "https://ecommerce-backend-3mc5.onrender.com/api/products/";
-
+const API = "http://localhost:4000/api/products";
+//const API = "https://fakestoreapi.com/products";
+//const API = "https://api.escuelajs.co/api/v1/products"
 const initialState = {
     isLoading:false,
     isError:false,

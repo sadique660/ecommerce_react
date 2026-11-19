@@ -1,49 +1,84 @@
 import { createContext, useContext, useEffect, useReducer } from "react";
 import reducer from "../reducer/CartReducer";
 import { fetchDataFromApi } from "../utils/Api";
-import { MyContext } from "../App"; // we'll talk about this below
 
 export const CartContext = createContext();
 
+const emptyState = {
+  myCart: [],
+  TotalItem: 0,
+  TotalPrice: 0,
+  Shipping_fee: 500,
+};
+
 const ContextProvider = ({ children }) => {
-  // ✅ Use MyContext here
-  const context = useContext(MyContext);
+  const storedUser = localStorage.getItem("user");
+  let userId = null;
+  try {
+    userId = storedUser ? JSON.parse(storedUser)?.userId : null;
+  } catch (error) {
+    console.error("Could not read the saved user:", error);
+  }
+  const storageKey = `cart:${userId || "guest"}`;
+  const [state, dispatch] = useReducer(reducer, storageKey, (key) => {
+    try {
+      const savedCart = JSON.parse(localStorage.getItem(key) || "[]");
+      return reducer(emptyState, {
+        type: "SET_CART",
+        payload: Array.isArray(savedCart) ? savedCart : [],
+      });
+    } catch (error) {
+      console.error("Could not restore the saved cart:", error);
+      return emptyState;
+    }
+  });
 
-  const initialState = {
-    myCart: context?.cartItems || [], // initial from MyContext or empty
-    TotalItem: 0,
-    TotalPrice: 0,
-    Shipping_fee: 500,
-    
-  };
-
-  const [state, dispatch] = useReducer(reducer, initialState);
-
-  // ✅ 1) Load cart from API once on mount
+  // 🔹 Load cart from DB on app start
   useEffect(() => {
-   const user = JSON.parse(localStorage.getItem("user"))
+    localStorage.setItem(storageKey, JSON.stringify(state.myCart));
+  }, [state.myCart]);
+
+  useEffect(() => {
+    if (!userId) return;
+
+    let cancelled = false;
     const loadCart = async () => {
       try {
-        const res = await fetchDataFromApi(`/api/cart/?userId=${user?.userId}`);
-        // assuming res is an array of products
-        dispatch({ type: "SET_CART", payload: res });
-        console.log("Cart from API:", res);
-      } catch (err) {
-        console.error("Error fetching cart:", err);
+        const response = await fetchDataFromApi(
+          `/api/cart?userId=${encodeURIComponent(userId)}`
+        );
+        const cart = Array.isArray(response)
+          ? response
+          : Array.isArray(response?.cart)
+            ? response.cart
+            : null;
+
+        // Some deployments return an empty server cart even though a saved
+        // browser cart exists (for example, if the user id differs). Keep
+        // those saved items instead of clearing the cart on refresh.
+        if (!cancelled && cart) {
+          let savedCart = [];
+          try {
+            const parsed = JSON.parse(localStorage.getItem(storageKey) || "[]");
+            savedCart = Array.isArray(parsed) ? parsed : [];
+          } catch {
+            savedCart = [];
+          }
+          dispatch({
+            type: "SET_CART",
+            payload: cart.length > 0 || savedCart.length === 0 ? cart : savedCart,
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching cart:", error);
       }
     };
 
     loadCart();
-  }, []); // 👈 only once
-
-  // ✅ 2) Optional: sync cart to localStorage whenever it changes
-  useEffect(() => {
-    try {
-      localStorage.setItem("cart", JSON.stringify(state.myCart));
-    } catch (error) {
-      console.error("Error saving cart to localStorage:", error);
-    }
-  }, [state.myCart]);
+    return () => {
+      cancelled = true;
+    };
+  }, [storageKey, userId]);
 
   return (
     <CartContext.Provider value={{ ...state, dispatch }}>
@@ -55,4 +90,4 @@ const ContextProvider = ({ children }) => {
 const useCartContext = () => useContext(CartContext);
 
 export { useCartContext, ContextProvider };
-export default ContextProvider;
+//export  {ContextProvider};

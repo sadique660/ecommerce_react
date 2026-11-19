@@ -14,6 +14,8 @@ router.post('/add', async (req, res) => {
       city,
       state,
       pincode,
+      phoneNumber,
+      email,
       customerId,
     } = req.body;
 
@@ -44,6 +46,8 @@ router.post('/add', async (req, res) => {
       city,
       state,
       pincode,
+      phoneNumber,
+      email,
       customerId,
     });
 

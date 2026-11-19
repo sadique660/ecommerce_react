@@ -2,9 +2,11 @@ import axios from 'axios';
 //require('dotenv/config');
 //require('dotenv').config();
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
+
 export const fetchDataFromApi = async (url)=>{
     try{
-        const {data} = await axios.get("https://ecommerce-backend-3mc5.onrender.com" + url)
+        const {data} = await axios.get(API_BASE_URL + url)
         return data;
 
     }catch(error){
@@ -17,7 +19,7 @@ export const fetchDataFromApi = async (url)=>{
 export const postData = async (url, formData) => {
   try {
     console.log('POST', url);
-    const response = await axios.post(`https://ecommerce-backend-3mc5.onrender.com${url}`, formData);
+    const response = await axios.post(`${API_BASE_URL}${url}`, formData);
     // return response.data if that's what the caller expects
     return response.data;
   } catch (error) {
@@ -30,14 +32,13 @@ export const postData = async (url, formData) => {
 
 export const editData = async (url, updatedData) =>{
     console.log(url);
-    const {res} = await axios.put(`https://ecommerce-backend-3mc5.onrender.com${url}`, updatedData)
+    const {res} = await axios.put(`${API_BASE_URL}${url}`, updatedData)
     return res;
 }
 
-export const deleteData = async (url) =>{
-    
-    const {res} = await axios.delete(`https://ecommerce-backend-3mc5.onrender.com${url}` )
-    return res;
+export const deleteData = async (url) => {
+    const { data } = await axios.delete(`${API_BASE_URL}${url}`);
+    return data;
 }
 
 

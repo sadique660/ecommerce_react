@@ -1,4 +1,38 @@
 /* Responsive adjustments */
+.addToCart .btn_buy_now {
+  display: inline-flex;
+  min-width: 150px;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  margin-left: 10px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #ffc400;
+  color: #222;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.addToCart .btn_buy_now:hover:not(:disabled) {
+  background: #f0b900;
+}
+
+.addToCart .btn_buy_now:disabled {
+  cursor: not-allowed;
+  opacity: .6;
+}
+
+.addCartSection .addToCart .btn_addtocart {
+  flex: 0 0 160px;
+  width: 160px;
+  min-width: 160px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+
 @media (max-width: 768px) {
     /* Prevent the main container from having too much padding */
     hr{
@@ -54,6 +88,36 @@
 
 }
 
+.product_config ul {
+    width: auto;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+.product_config ul li .tag {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 68px;
+    min-height: 34px;
+    padding: 6px 11px;
+    border: 1px solid #d8e0e9;
+    border-radius: 6px;
+    background: #fff;
+    color: #31445e;
+    cursor: pointer;
+    font: 12px Arial, Helvetica, sans-serif;
+    transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+
+.product_config ul li .tag:hover,
+.product_config ul li .tag.active {
+    border: 2px solid #168451;
+    background: #d9f4e6;
+    color: #0b6037;
+    font-weight: 700;
+}
+
 
 
 .detailPageTabs {
@@ -86,6 +150,22 @@
         width: auto;
         margin-bottom: 10px;
         
+    }
+
+    .addToCart .btn_buy_now {
+        min-width: 120px;
+        min-height: 44px;
+        margin-left: 6px;
+        padding: 0 10px;
+        font-size: 13px;
+    }
+
+    .addCartSection .addToCart .btn_addtocart {
+        flex-basis: 150px;
+        width: 150px;
+        min-width: 150px;
+        padding: 0 8px;
+        font-size: 13px;
     }
 
     /* Tables: Ensure they don't break the layout */

@@ -1,3 +1,6 @@
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '1.1.1.1']);
+
 const express = require('express');
 const app = express();
 const bodyParser = require('body-parser');
@@ -12,7 +15,7 @@ app.use(cors());
  
 // middleware
 app.use(bodyParser.urlencoded({extended:false}))
-app.use(bodyParser.json());
+app.use(bodyParser.json({ limit: '25mb' }));
 //app.use(authJwt());
 
 //Routes
@@ -28,7 +31,6 @@ const search = require('./routes/search.js');
 const address = require('./routes/address.js');
 
 
-
 app.use('/api/category', categoryRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/subcategory', subcategoryRoutes);
@@ -42,8 +44,6 @@ app.use('/api/address', address);
 
 
 
-
-
 //database
 mongoose.connect(process.env.CONNECTION_STRING, {
     useNewUrlParser:true,
@@ -53,8 +53,9 @@ mongoose.connect(process.env.CONNECTION_STRING, {
     console.log("Database Connection is ready");
     
     //Server
-    app.listen(process.env.PORT, ()=>{
-    console.log(`Server is  running http://localhost:${process.env.PORT}`);
+    const port = process.env.PORT || 4000;
+    app.listen(port, ()=>{
+    console.log(`Server is  running http://localhost:${port}`);
 
 })
 })

@@ -1,0 +1,99 @@
+.wishlist-page {
+  max-width: 1040px;
+  min-height: 55vh;
+  padding-top: 28px;
+  padding-bottom: 48px;
+}
+
+.wishlist-panel {
+  overflow: hidden;
+  border: 1px solid #e1e5e9;
+  border-radius: 3px;
+  background: #fff;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+}
+
+.wishlist-heading {
+  padding: 18px 28px;
+  border-bottom: 1px solid #e1e5e9;
+  color: #172337;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.wishlist-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) 32px;
+  gap: 22px;
+  align-items: start;
+  min-height: 154px;
+  padding: 22px 28px;
+  border-bottom: 1px solid #e1e5e9;
+}
+
+.wishlist-row:last-child { border-bottom: 0; }
+
+.wishlist-image {
+  display: flex;
+  width: 100px;
+  height: 100px;
+  align-items: center;
+  justify-content: center;
+}
+
+.wishlist-image img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.wishlist-product-title {
+  display: block;
+  color: #1769d2;
+  font-size: 15px;
+  line-height: 1.35;
+  text-decoration: none;
+}
+
+.wishlist-product-title:hover { color: #0e55b2; }
+
+.wishlist-option {
+  display: block;
+  margin-top: 4px;
+  color: #687482;
+}
+
+.wishlist-pricing {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: baseline;
+  margin-top: 9px;
+}
+
+.wishlist-pricing strong { color: #172337; font-size: 20px; }
+.wishlist-pricing del { color: #7c858e; font-size: 13px; }
+.wishlist-pricing span { color: #21864d; font-size: 13px; font-weight: 600; }
+
+.wishlist-remove {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #aeb3b8;
+  cursor: pointer;
+}
+
+.wishlist-remove:hover { color: #d04444; }
+.wishlist-empty { padding: 36px 28px; color: #687482; }
+
+@media (max-width: 575px) {
+  .wishlist-page { padding: 16px 10px 32px; }
+  .wishlist-heading { padding: 15px 16px; }
+  .wishlist-row { grid-template-columns: 76px minmax(0, 1fr) 28px; gap: 12px; padding: 16px; }
+  .wishlist-image { width: 72px; height: 82px; }
+  .wishlist-product-title { font-size: 13px; }
+  .wishlist-pricing strong { font-size: 17px; }
+}
