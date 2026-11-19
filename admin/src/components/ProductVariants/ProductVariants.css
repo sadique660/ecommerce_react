@@ -1,0 +1,85 @@
+.product-variant-editor {
+  margin: 22px 0;
+  padding: 18px;
+  border: 1px solid #dce3ee;
+  border-radius: 10px;
+  background: #f7f9fc;
+}
+
+.product-variant-heading h6 {
+  margin: 0 0 4px;
+  color: #172b4d;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.product-variant-heading p {
+  margin: 0 0 14px;
+  color: #66758c;
+  font-size: 12px;
+}
+
+.product-variant-fields {
+  display: grid;
+  grid-template-columns: minmax(180px, 2fr) repeat(3, minmax(110px, 1fr)) auto;
+  align-items: end;
+  gap: 10px;
+}
+
+.product-variant-fields label {
+  display: grid;
+  gap: 5px;
+  color: #53647d;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.product-variant-fields input {
+  width: 100%;
+  height: 36px;
+  padding: 7px 9px;
+  border: 1px solid #d7deea;
+  border-radius: 6px;
+  background: #fff;
+  color: #172b4d;
+  font: 12px Arial, Helvetica, sans-serif;
+}
+
+.product-variant-fields input:focus {
+  border-color: #f36b16;
+  outline: 2px solid rgba(243, 107, 22, 0.12);
+}
+
+.product-variant-add {
+  height: 36px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.product-variant-list {
+  margin-top: 15px;
+  border: 1px solid #dce3ee;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.product-variant-list .table {
+  font-size: 12px;
+}
+
+.product-variant-list .table th,
+.product-variant-list .table td {
+  padding: 8px 10px;
+}
+
+@media (max-width: 900px) {
+  .product-variant-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .product-variant-fields {
+    grid-template-columns: 1fr;
+  }
+}
