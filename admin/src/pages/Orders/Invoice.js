@@ -1,14 +1,18 @@
-import React, { useContext, useEffect, useState } from 'react'
+﻿import React, { useContext, useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom';
 import { MyContext } from '../../App';
 import { fetchDataFromApi } from '../../utils/Api';
-
+import './Invoice.css';
 
 const Invoice = () => {
   const context = useContext(MyContext);
   const [order, setOrder] = useState([]);
   const { id } = useParams();
   const vendorId = context.user?.userId;
+  const lineItemsTotal = (order?.products || []).reduce((total, item) => (
+    total + (Number(item.total) || (Number(item.price) || 0) * (Number(item.quantity) || 1))
+  ), 0);
+  const grandTotal = Number(order?.amount) || lineItemsTotal;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -31,100 +35,74 @@ const Invoice = () => {
     fetchOrders();
   }, [vendorId, id]);
 
-  const styles = {
-  container: {
-    maxWidth: "800px",
-    margin: "auto",
-    padding: "10px",
-    fontFamily: "Arial",
-    border: "1px solid #ddd",
-    background: "#fff",
-    
-    
-  },
-  header: {
-    textAlign: "center",
-    borderBottom: "1px solid #ddd",
-    paddingBottom: "10px"
-  },
-  section: {
-    marginTop: "20px"
-  },
-  table: {
-    width: "100%",
-    marginTop: "20px",
-    borderCollapse: "collapse"
-  },
-  total: {
-    textAlign: "right",
-    marginTop: "20px"
-  },
-  footer: {
-    marginTop: "30px",
-    textAlign: "center",
-    fontSize: "14px"
-  }
-};
-
   return (
-    <>
-    <div className='right-content1 body'>
-    <div style={styles.container}>
-      {/* Header */}
-      <div style={styles.header}>
-        <h3>INVOICE</h3>
-        <p>Payment ID: {order.paymentId}</p>
-        <p>Date: {new Date(order.date).toLocaleDateString()}</p>
-      </div>
+    <div className='right-content1 body invoice-page'>
+      <article className="invoice-sheet">
+        <div className="invoice-heading">
+          <div className="invoice-brand">
+            <span className="invoice-eyebrow">SHOPSTIC</span>
+            <h1>Invoice</h1>
+          </div>
+          <div className="invoice-meta">
+            <p><span>Invoice number</span><strong>{order.paymentId}</strong></p>
+            <p><span>Invoice date</span><strong>{new Date(order.date).toLocaleDateString()}</strong></p>
+            <p><span>Payment status</span><strong className={`invoice-status ${order?.status === 'confirmed' ? 'is-confirmed' : ''}`}>{order.status}</strong></p>
+          </div>
+        </div>
 
-      {/* Customer Details */}
-      <div style={styles.section}>
-        <h3>Customer Details</h3>
-        <p><strong>Name:</strong> {order.name}</p>
-        <p><strong>Email:</strong> {order.email}</p>
-        <p><strong>Phone:</strong> {order.phoneNumber}</p>
-        <p><strong>Address:</strong> {order.address}, {order.pincode}</p>
-      </div>
+        <section className="invoice-customer">
+          <div className="invoice-section-title">
+            <span>Bill to</span>
+            <h2>Customer details</h2>
+          </div>
+          <div className="invoice-customer-info">
+            <strong>{order.name}</strong>
+            <span>{order.email}</span>
+            <span>{order.phoneNumber}</span>
+            <span>{order.address}{order.pincode ? `, ${order.pincode}` : ''}</span>
+          </div>
+        </section>
 
-      {/* Products Table */}
-      <table style={styles.table}>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Product</th>
-            <th>Qty</th>
-            <th>Price</th>
-            <th>Total</th>
-          </tr>
-        </thead>
-        <tbody>
-          {order?.products?.map((item, index) => (
-            <tr key={index}>
-              <td>{index + 1}</td>
-              <td>{item.productTitle}</td>
-              <td>{item.quantity}</td>
-              <td>₹{item.price}</td>
-              <td>₹{item.total}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+        <section className="invoice-items" aria-label="Invoice items">
+          <table className="invoice-table">
+            <thead>
+              <tr>
+                <th className="invoice-number">#</th>
+                <th>Product description</th>
+                <th className="invoice-quantity">Qty</th>
+                <th className="invoice-money">Unit price</th>
+                <th className="invoice-money">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {order?.products?.map((item, index) => (
+                <tr key={index}>
+                  <td className="invoice-number">{index + 1}</td>
+                  <td>{item.productTitle}{item.variantLabel && <small className="invoice-item-variant">{item.variantLabel}</small>}</td>
+                  <td className="invoice-quantity">{item.quantity}</td>
+                  <td className="invoice-money">{'\u20B9'}{item.price}</td>
+                  <td className="invoice-money">{'\u20B9'}{item.total}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
 
-      {/* Grand Total */}
-      <div style={styles.total}>
-        <h4>Grand Total: ₹{order.amount}</h4>
-        <p>Status: {order.status}</p>
-      </div>
+        <section className="invoice-summary">
+          <p className="invoice-thank-you">Thank you for your order.</p>
+          <div className="invoice-total">
+            <span>Grand total</span>
+            <strong>₹{grandTotal.toLocaleString('en-IN')}</strong>
+          </div>
+        </section>
 
-      {/* Footer */}
-      <div style={styles.footer}>
-        <p>Thank you for your purchase!</p>
-      </div>
+        <footer className="invoice-footer">
+          <strong>SHOPSTIC</strong>
+          <span>We appreciate your business.</span>
+        </footer>
+      </article>
     </div>
-    </div>
-    </>
   );
 };
-
 
 export default Invoice

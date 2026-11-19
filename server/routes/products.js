@@ -8,6 +8,28 @@ dotenv.config();
 const cloudinary = require('cloudinary');
 const pLimit = require('p-limit');
 
+const normalizeVariants = (variants = []) => (Array.isArray(variants) ? variants : [])
+    .map((variant) => ({
+        ...(variant._id ? { _id: variant._id } : {}),
+        label: String(variant.label || '').trim(),
+        isDefault: Boolean(variant.isDefault),
+        price: Number(variant.price) || 0,
+        discountPrice: Number(variant.discountPrice) || 0,
+        countInStock: Math.max(0, Number(variant.countInStock) || 0),
+    }))
+    .filter((variant) => variant.label && variant.price >= 0)
+    .map((variant, index, all) => ({ ...variant, isDefault: all.some((item) => item.isDefault) ? variant.isDefault : index === 0 }));
+
+const productVariantSummary = (variants) => {
+    if (!variants.length) return {};
+    const defaultVariant = variants.find((variant) => variant.isDefault) || variants[0];
+    return {
+        price: defaultVariant.price,
+        discountPrice: defaultVariant.discountPrice,
+        countInStock: variants.reduce((total, variant) => total + variant.countInStock, 0),
+    };
+};
+
 cloudinary.config({
 
     cloud_name : process.env.CLOUDINARY_NAME,
@@ -16,6 +38,19 @@ cloudinary.config({
     //CLOUDINARY_URL: "cloudinary:613818513444238:MAE1Ydd9fIJ87f9d4Bgm70NPDx8@dwk0iqh83"
     
 });
+
+// Upload only non-empty image sources and let failures reach the route handler.
+// A rejected Cloudinary upload must never turn into an undefined URL.
+const uploadProductImages = async (images = []) => {
+    if (!Array.isArray(images)) throw new Error('Images must be an array');
+    const sources = images.filter((image) => typeof image === 'string' && image.trim());
+    if (!sources.length) throw new Error('Add at least one product image');
+    const limit = pLimit(3);
+    const results = await Promise.all(sources.map((image) => limit(() =>
+        cloudinary.uploader.upload(image, { folder: 'products' })
+    )));
+    return results.map((result) => result.secure_url);
+};
 
 
 
@@ -190,54 +225,31 @@ router.post('/create', async(req, res) =>{
        
         
 
-        const limit = pLimit(3);
-        const imagesToUpload = req.body.images.map((image)=>{
-        return limit (async () => {
-            const result = await cloudinary.uploader.upload(image, {
-                public_id : 'skirt',
-            }).catch((error) => {
-           console.log("Step1 " + error);
-       });
-            console.log(`Successfully uploaded image ${image}`);
-            return result;
-             
-        })
-       
-       
-    });
-
-    const uploadStatus = await Promise.all(imagesToUpload);
-    const imgurl = uploadStatus.map((item)=>{
-        return item.secure_url
-    })
-     
-    if(!uploadStatus){
-        return res.status(500).json({
-            error:"Sadique...images cannot upload",
-            status:false
-        })
-    }
+        const imgurl = await uploadProductImages(req.body.images);
 
     
 
+    const variants = normalizeVariants(req.body.variants);
+    const variantSummary = productVariantSummary(variants);
     let product = new Product({
         name: req.body.name,
         description: req.body.description,
         images: imgurl,
         brand: req.body.brand,
-        price: req.body.price,
-        discountPrice: req.body.discountPrice,
+        price: variantSummary.price ?? req.body.price,
+        discountPrice: variantSummary.discountPrice ?? req.body.discountPrice,
         categoryName:req.body.categoryName,
         subCategoryId:req.body.subCategoryId,
         category: req.body.category,
         subCat: req.body.subCat,
-        countInStock: req.body.countInStock,
+        countInStock: variantSummary.countInStock ?? req.body.countInStock,
         rating: req.body.rating,
         isFeatured: req.body.isFeatured,
         discount: req.body.discount,
         productRAMS: req.body.productRAMS,
         productSIZE: req.body.productSIZE,
         productWEIGHT: req.body.productWEIGHT,
+        variants,
         vendorId:req.body.vendorId
 
         
@@ -256,7 +268,8 @@ router.post('/create', async(req, res) =>{
 
     res.status(201).json(product);
     }catch(err){
-            console.log("Cloadinary failed sadique", err)
+            console.error("Product image upload/create failed:", err);
+            return res.status(500).json({ success: false, message: err.message || 'Product could not be created' });
         }
    
 });
@@ -283,57 +296,37 @@ router.delete('/:id', async(req, res) =>{
 router.put('/product/:id', async(req, res) =>{
 
    try{    
-        const limit = pLimit(3);
-        const imagesToUpload = req.body.images.map((image)=>{
-        return limit (async () => {
-            const result = await cloudinary.uploader.upload(image, {
-                public_id : 'skirt',
-            }).catch((error) => {
-           console.log("Step1 " + error);
-       });
-            console.log(`Successfully uploaded image ${image}`);
-            return result;
-             
-        })
-       
-       
-    });
-    const uploadStatus = await Promise.all(imagesToUpload);
-    const imgurl = uploadStatus.map((item)=>{
-        return item.secure_url
-    })
-     
-    if(!uploadStatus){
-        return res.status(500).json({
-            error:"Sadique...images cannot upload",
-            status:false
-        })
-    }
+        const imgurl = await uploadProductImages(req.body.images);
     
 
     
 
-     const productUpdate = await Product.findByIdAndUpdate(
-        req.params.id,
-        {
+     const variants = normalizeVariants(req.body.variants);
+     const variantSummary = productVariantSummary(variants);
+     const updateFields = {
         name: req.body.name,
         description: req.body.description,
         images: imgurl,
         brand: req.body.brand,
-        price: req.body.price,
-        discountPrice: req.body.discountPrice,
+        price: variantSummary.price ?? req.body.price,
+        discountPrice: variantSummary.discountPrice ?? req.body.discountPrice,
         categoryName:req.body.categoryName,
         subCategoryId:req.body.subCategoryId,
         category: req.body.category,
         subCat: req.body.subCat,
-        countInStock: req.body.countInStock,
+        countInStock: variantSummary.countInStock ?? req.body.countInStock,
         rating: req.body.rating,
         isFeatured: req.body.isFeatured,
         discount: req.body.discount,
         productRAMS: req.body.productRAMS,
         productSIZE: req.body.productSIZE,
-        productWEIGHT: req.body.productWEIGHT
-        },
+        productWEIGHT: req.body.productWEIGHT,
+     };
+     if (Array.isArray(req.body.variants)) updateFields.variants = variants;
+
+     const productUpdate = await Product.findByIdAndUpdate(
+        req.params.id,
+        updateFields,
         {
             new: true
         }
@@ -350,7 +343,8 @@ router.put('/product/:id', async(req, res) =>{
     res.send(productUpdate);
 
     }catch(err){
-            console.log("Cloadinary failed sadique", err)
+            console.error("Product image upload/update failed:", err);
+            return res.status(500).json({ success: false, message: err.message || 'Product could not be updated' });
         }
 })
 
@@ -364,16 +358,14 @@ router.put('/product/:productId/stock', async (req, res) => {
       return res.status(400).json({ message: "Invalid quantity" });
     }
 
-    const updatedProduct = await Product.findOneAndUpdate(
-      {
-        _id: productId,
-        countInStock: { $gte: quantity } // prevents negative stock
-      },
-      {
-        $inc: { countInStock: -quantity }
-      },
-      { new: true }
-    );
+    const { variantId } = req.body;
+    const stockFilter = { _id: productId, countInStock: { $gte: quantity } };
+    const stockUpdate = { $inc: { countInStock: -quantity } };
+    if (variantId) {
+      stockFilter.variants = { $elemMatch: { _id: variantId, countInStock: { $gte: quantity } } };
+      stockUpdate.$inc['variants.$.countInStock'] = -quantity;
+    }
+    const updatedProduct = await Product.findOneAndUpdate(stockFilter, stockUpdate, { new: true });
 
     if (!updatedProduct) {
       return res.status(400).json({

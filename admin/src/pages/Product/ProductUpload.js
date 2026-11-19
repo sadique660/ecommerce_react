@@ -13,6 +13,7 @@ import { FaCloudUploadAlt } from "react-icons/fa";
 import { fetchDataFromApi, postData } from '../../utils/Api';
 import { MyContext } from '../../App'; 
 import { useNavigate } from 'react-router-dom';
+import ProductVariants from '../../components/ProductVariants/ProductVariants';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -39,6 +40,7 @@ const ProductUpload = () => {
   const [productRams, setProductRams]= useState([]);
   const [productWeight, setProductWeight]= useState([]);
   const [productSize, setProductSize] = useState([]);
+  const [productVariants, setProductVariants] = useState([]);
 
   const [ratingValue, setRatingValue] = useState(1)
   const [isFeaturedValue, setIsFeaturedValue] = useState(false);
@@ -173,8 +175,16 @@ const ProductUpload = () => {
   };
 
   const addProductImages = () =>{
-    setProductImgArr(prevArray => [...prevArray, productImages.current.value]);
-    productImages.current.value='';
+    const files = Array.from(productImages.current.files || []);
+    if (!files.length) return;
+    Promise.all(files.map((file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+      reader.readAsDataURL(file);
+    }))).then((images) => setProductImgArr((prev) => [...prev, ...images]))
+      .catch((error) => context.setAlertBox({ open: true, color: 'error', msg: error.message }));
+    productImages.current.value = '';
   }
  
   
@@ -209,9 +219,7 @@ const ProductUpload = () => {
       formFields.category!=="" && formFields.subCat!=="" && formFields.countInStock!=="" && formFields.rating!=="" && formFields.isFeatured!=="" )
       {
         setIsLoading(true);
-        formFields.images= productImgArr
-        //console.log(formFields)
-        postData('/api/products/create', formFields).then((res)=>{
+        postData('/api/products/create', { ...formFields, images: productImgArr, variants: productVariants }).then((res)=>{
           setIsLoading(false);
           console.log(formFields);
           history('/product/list');
@@ -427,7 +435,7 @@ const ProductUpload = () => {
                 </div>
               </div>
                 
-               <div className='row'>
+               <div className='row legacy-variant-fields'>
                 <div className='col'>
                  
                   <div className='form-group'>
@@ -524,12 +532,14 @@ const ProductUpload = () => {
                 </div>
                </div>
 
+               <ProductVariants variants={productVariants} onChange={setProductVariants} />
+
                <div className='row'>   
                 <div className='col'>
                   <div className='form-group'>
                     <h6>PRODUCT IMAGE</h6>
                      <div className='position-relative inputBtn'>
-                      <input type='text' ref={productImages} style={{paddingRight:'100px'}} name='images' onChange={inputChange}/>
+                      <input type='file' ref={productImages} style={{paddingRight:'100px'}} name='images' accept='image/*' multiple />
                       <Button className='btn-blue' onClick={addProductImages}>Add</Button>
                      </div>
                   </div>

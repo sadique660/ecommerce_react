@@ -1,0 +1,542 @@
+/* Visual refresh for the admin dashboard. Component behavior and markup stay unchanged. */
+:root {
+  --admin-ink: #172b4d;
+  --admin-muted: #66758c;
+  --admin-accent: #f36b16;
+  --admin-canvas: #f1f4fa;
+  --admin-border: #dce3ee;
+}
+
+body {
+  color: var(--admin-ink);
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--admin-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+body .body,
+body.dark .body {
+  font-family: Arial, Helvetica, sans-serif !important;
+  background: var(--admin-canvas) !important;
+}
+
+header {
+  height: 80px;
+  border-bottom: 1px solid var(--admin-border);
+  box-shadow: 0 2px 10px rgba(23, 43, 77, 0.035);
+}
+
+header .row {
+  height: 60px;
+  align-items: center;
+}
+
+header .logo .logo_text {
+  color: #26364d;
+  font-family: Arial, Helvetica, sans-serif;
+  letter-spacing: -0.5px;
+  opacity: 1;
+}
+
+header .part2 button.rounded-circle,
+header .part3 button.rounded-circle {
+  background: #f0f3f9;
+  color: #33445e;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+header .part2 button.rounded-circle:hover,
+header .part3 button.rounded-circle:hover {
+  color: var(--admin-accent);
+  background: #fff0e5;
+  box-shadow: 0 0 0 3px rgba(243, 107, 22, 0.09);
+}
+
+.searchbox {
+  background: #f1f4fa;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+
+.searchbox:focus-within {
+  background: #fff;
+  border-color: #f4a06a;
+  box-shadow: 0 0 0 3px rgba(243, 107, 22, 0.09);
+}
+
+.searchbox input {
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--admin-ink);
+}
+
+.main .sidebarWrapper {
+  width: 260px;
+  flex: 0 0 260px;
+}
+
+.main .sidebarWrapper .sidebar {
+  width: 260px;
+  background: #f4f6fb;
+  border-right: 1px solid var(--admin-border);
+}
+
+.main .sidebarWrapper .sidebar ul {
+  padding: 17px 18px;
+}
+
+.main .sidebarWrapper .sidebar ul button {
+  min-height: 45px;
+  padding: 10px 12px;
+  border-radius: 9px !important;
+  color: #53647d;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.main .sidebarWrapper .sidebar ul button .icon svg {
+  color: #66758c;
+}
+
+.main .sidebarWrapper .sidebar ul button:not(.active):hover {
+  color: var(--admin-ink);
+  background: #e9edf5 !important;
+}
+
+.main .sidebarWrapper .sidebar ul button.active,
+body.dark .main .sidebarWrapper .sidebar ul button.active {
+  color: #1d304b;
+  background: #fbe8dc !important;
+  box-shadow: inset 0 0 0 1px #ff741f;
+}
+
+.main .sidebarWrapper .sidebar ul li button.active .icon svg {
+  color: var(--admin-accent) !important;
+}
+
+.main .sidebarWrapper .sidebar ul button.active .arrow,
+.main .sidebarWrapper .sidebar ul button .arrow {
+  color: #8a98aa;
+}
+
+.main .content {
+  width: calc(100% - 260px);
+  flex: 0 0 calc(100% - 260px);
+  background: var(--admin-canvas);
+}
+
+.main .content.toggle {
+  width: 100%;
+  flex-basis: 100%;
+}
+
+.right-content,
+.right-content1 {
+  padding: 108px 30px 18px !important;
+}
+
+.dashboardBoxWrapper {
+  gap: 16px;
+}
+
+.dashboardBoxWrapper .dashboardbox {
+  width: calc(50% - 8px);
+  min-height: 170px;
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 9px 22px rgba(29, 47, 77, 0.09);
+  font-family: Arial, Helvetica, sans-serif !important;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.dashboardBoxWrapper .dashboardbox:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 13px 26px rgba(29, 47, 77, 0.14);
+}
+
+.dashboardBoxWrapper .dashboardbox:nth-child(1) {
+  background-image: linear-gradient(120deg, #21b6b8, #208e9c) !important;
+}
+
+.dashboardBoxWrapper .dashboardbox:nth-child(2) {
+  background-image: linear-gradient(120deg, #29c481, #16986f) !important;
+}
+
+.dashboardBoxWrapper .dashboardbox:nth-child(3) {
+  background-image: linear-gradient(120deg, #f7a51e, #eb7c0c) !important;
+}
+
+.dashboardBoxWrapper .dashboardbox:nth-child(4) {
+  background-image: linear-gradient(120deg, #57232f, #c3354b) !important;
+}
+
+.dashboardBoxWrapper .dashboardbox .col1 h5 {
+  font-size: 15px;
+  font-weight: 600 !important;
+}
+
+.dashboardBoxWrapper .dashboardbox .col1 span {
+  font-size: 33px !important;
+  letter-spacing: -0.5px;
+}
+
+.dashboardBoxWrapper .dashboardbox .chart svg {
+  color: #fff;
+  opacity: 0.12;
+}
+
+.dashboardBoxWrapper .dashboardbox .icon {
+  width: 48px;
+  height: 48px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 11px;
+  background: rgba(255, 255, 255, 0.17);
+}
+
+.dashboardBoxWrapper .dashboardbox .icon .icon_logo svg {
+  color: #fff !important;
+  opacity: 0.9;
+}
+
+.dashboardBoxWrapper .dashboardbox .toggle_icon,
+.graphBox .toggle_icon {
+  background: rgba(255, 255, 255, 0.13) !important;
+}
+
+.dashboardBoxWrapper .dashboardbox .toggle_icon svg {
+  color: #fff;
+}
+
+.graphBox {
+  border-radius: 14px;
+  background-image: linear-gradient(155deg, #4a2530, #a72f43) !important;
+  box-shadow: 0 9px 22px rgba(29, 47, 77, 0.1);
+}
+
+.card {
+  padding: 20px 22px;
+  border: 1px solid #e7ebf2;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(29, 47, 77, 0.055);
+}
+
+.card .hd {
+  color: var(--admin-ink);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.card .cardFilters .col h6 {
+  color: #50617a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* Keep form labels and searchable/select controls as compact as the report tables. */
+.form label,
+.form .form-group label,
+.form .form-group h6,
+.form .form-group h5,
+.form .form-group p,
+.card form label,
+.card .form-group label,
+.card .form-group h6,
+.card .form-label,
+.MuiFormLabel-root {
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.35;
+}
+
+.form input,
+.form textarea,
+.form select,
+.form .MuiInputBase-input,
+.form .MuiSelect-select,
+.card form input,
+.card form textarea,
+.card form select,
+.card .MuiInputBase-input,
+.card .MuiSelect-select,
+.searchbox input,
+.searchbox select {
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 12px !important;
+}
+
+.form .MuiInputLabel-root,
+.card .MuiInputLabel-root {
+  font-size: 12px !important;
+}
+
+.form .MuiAutocomplete-input,
+.form .MuiAutocomplete-option,
+.card .MuiAutocomplete-input,
+.card .MuiAutocomplete-option,
+.MuiAutocomplete-popper .MuiAutocomplete-option,
+.MuiMenuItem-root {
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 12px !important;
+}
+
+.form .MuiOutlinedInput-root,
+.card form .MuiOutlinedInput-root,
+.card .MuiOutlinedInput-root {
+  min-height: 36px;
+}
+
+.legacy-variant-fields {
+  display: none !important;
+}
+
+.form textarea.form-control,
+.card textarea.form-control {
+  min-height: 90px;
+}
+
+.card .MuiOutlinedInput-root,
+.card .form-control,
+.card select {
+  border-radius: 8px;
+}
+
+/* Match the reference report's compact, readable table typography and stripes. */
+.table,
+.table th,
+.table td,
+.table button,
+.table select,
+.table input,
+.dataTables_wrapper,
+.dataTables_wrapper button,
+.dataTables_wrapper select,
+.dataTables_wrapper input {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
+
+.table {
+  margin-bottom: 0;
+  color: #17345a;
+  font-size: 12px;
+  border-color: #d9e0eb;
+}
+
+.table thead th,
+.table .thead-dark th {
+  padding: 9px 10px;
+  color: #183453 !important;
+  background: #e9edf5 !important;
+  border-color: #d5dce8 !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1.35;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.table tbody td {
+  padding: 8px 10px;
+  color: #17345a;
+  background: #fff;
+  border-color: #d9e0eb;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+
+.table tbody tr:nth-child(even) td {
+  background: #eef2fa;
+}
+
+.table tbody tr:hover td {
+  background: #e7edf8;
+}
+
+.table td a {
+  color: #15519a;
+  font-size: inherit;
+}
+
+.table .info h6 {
+  font-size: 13px !important;
+  line-height: 1.3;
+}
+
+.table .info p {
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+}
+
+.tableFooter p,
+.tableFooter,
+.dataTables_wrapper,
+.dataTables_info,
+.dataTables_length,
+.dataTables_filter,
+.dataTables_paginate {
+  color: #344b69;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 12px !important;
+}
+
+.tableFooter p {
+  font-weight: 400;
+}
+
+.tableFooter .pagination .page-link,
+.dataTables_paginate .paginate_button {
+  color: #24476f;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 12px !important;
+}
+
+/* Page title bars share the reference's quiet, structured report header. */
+.right-content1 > .card:first-child {
+  min-height: 74px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 15px 20px !important;
+  background: #f1f4fa;
+  border-color: #d9e0eb;
+  box-shadow: none;
+}
+
+.right-content1 > .card:first-child .hd {
+  margin: 0;
+  color: #17345a;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.right-content1 > .card:first-child .breadcrumb {
+  margin: 0 !important;
+  padding: 0;
+  background: transparent;
+  font-size: 12px;
+}
+
+.right-content1 > .card:first-child .breadcrumb a {
+  color: #385c85;
+}
+
+.breadcrumb,
+.breadcrumb a,
+.breadcrumb-item,
+.breadcrumb-item a,
+.MuiBreadcrumbs-root,
+.MuiBreadcrumbs-root a,
+.MuiBreadcrumbs-root li,
+.MuiBreadcrumbs-root .MuiTypography-root {
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 12px !important;
+  line-height: 1.4;
+}
+
+.right-content1 > .card:first-child .btn-blue {
+  min-height: 38px;
+  border-radius: 7px !important;
+  background: var(--admin-accent) !important;
+  font-family: Arial, Helvetica, sans-serif !important;
+  font-size: 13px !important;
+}
+
+body.dark .table tbody td {
+  color: #d5dff0 !important;
+  background: #112143 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.dark .table tbody tr:nth-child(even) td {
+  background: #0c255a !important;
+}
+
+body.dark .table thead th,
+body.dark .table .thead-dark th {
+  color: #e0e8f5 !important;
+  background: #1a3158 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.logoutWrapper .logoutBox {
+  background: #e9edf5;
+  border: 1px solid #dce3ee;
+}
+
+.logoutWrapper .logoutBox::before,
+.logoutWrapper .logoutBox::after {
+  background: #f36b16;
+  opacity: 0.18;
+}
+
+.logoutWrapper .logoutBox button {
+  background: var(--admin-accent);
+  box-shadow: 0 4px 10px rgba(243, 107, 22, 0.2);
+}
+
+body.dark .main .sidebarWrapper .sidebar {
+  background: #112143;
+}
+
+body.dark .main .content,
+body.dark .body {
+  background: #071739 !important;
+}
+
+body.dark .card {
+  background: #112143 !important;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 900px) {
+  .main .sidebarWrapper,
+  .main .sidebarWrapper .sidebar {
+    width: 230px;
+  }
+
+  .main .sidebarWrapper {
+    flex-basis: 230px;
+  }
+
+  .main .content {
+    width: calc(100% - 230px);
+    flex-basis: calc(100% - 230px);
+  }
+
+  .right-content,
+  .right-content1 {
+    padding-right: 20px !important;
+    padding-left: 20px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .main .sidebarWrapper {
+    width: 0;
+    flex-basis: 0;
+  }
+
+  .main .content {
+    width: 100%;
+    flex-basis: 100%;
+  }
+
+  .dashboardBoxWrapper .dashboardbox {
+    width: 100%;
+  }
+
+  .right-content,
+  .right-content1 {
+    padding: 96px 14px 16px !important;
+  }
+
+  .right-content1 > .card:first-child {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}

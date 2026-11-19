@@ -31,6 +31,8 @@
         type : String,
         required:true
     },
+    variantId:{ type:String, default:'' },
+    variantLabel:{ type:String, default:'' },
     userId : {
         type : String,
         required:true

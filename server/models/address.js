@@ -29,6 +29,14 @@
         type : String,
         required:true
     },
+    phoneNumber: {
+        type: String,
+        default: ''
+    },
+    email: {
+        type: String,
+        default: ''
+    },
     
     customerId:{
         type : String,

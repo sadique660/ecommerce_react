@@ -1,33 +1,110 @@
 const  {  OrderModal } = require('../models/order');
+const { AddressModal } = require('../models/address');
+const { CustomerModal } = require('../models/customer');
+const { Product } = require('../models/products');
 const express = require('express');
 const router = express.Router();
+
+const addCustomerContactFallbacks = async (orders) => Promise.all(orders.map(async (order) => {
+  if (order.email && order.phoneNumber) return order;
+  const [profile, address] = await Promise.all([
+    CustomerModal.findById(order.userId).select('email phone name').lean(),
+    AddressModal.findOne({ customerId: order.userId }).select('email phoneNumber fullName').lean(),
+  ]);
+  return {
+    ...order,
+    email: order.email || address?.email || profile?.email || '',
+    phoneNumber: order.phoneNumber || address?.phoneNumber || profile?.phone || '',
+    name: order.name || address?.fullName || profile?.name || '',
+  };
+}));
 
 // signup route — corrected
 
 router.post('/add', async (req, res) => {
   try {
+    // Payment callbacks and client-side recovery can submit the same order again.
+    const existingOrder = await OrderModal.findOne({ paymentId: req.body.paymentId });
+    if (existingOrder) {
+      return res.status(200).json(existingOrder);
+    }
+
+    const savedAddress = req.body.userId
+      ? await AddressModal.findOne({ customerId: req.body.userId })
+      : null;
+    const customerProfile = req.body.userId
+      ? await CustomerModal.findById(req.body.userId).select('name phone email')
+      : null;
+    const rawPhoneNumber = req.body.phoneNumber || savedAddress?.phoneNumber || customerProfile?.phone;
+    const phoneDigits = String(rawPhoneNumber || '').replace(/\D/g, '');
+    const phoneNumber = phoneDigits ? Number(phoneDigits) : undefined;
+    const rawPincode = req.body.pincode || savedAddress?.pincode;
+    const pincode = rawPincode ? Number(String(rawPincode).replace(/\D/g, '')) : undefined;
+    const address = req.body.address || [
+      savedAddress?.addressLine1,
+      savedAddress?.addressLine2,
+      savedAddress?.city,
+      savedAddress?.state,
+    ].filter(Boolean).join(', ');
+
     //const { productTitle, image, rating, price, quantity, subTotal, productId, userId } = req.body;
    
-    let order = new OrderModal({
-      name:req.body.name,
-      phoneNumber:req.body.phoneNumber,
-      address:req.body.address,
-      pincode:req.body.pincode,
+    const order = new OrderModal({
+      name:req.body.name || savedAddress?.fullName || customerProfile?.name,
+      phoneNumber: Number.isFinite(phoneNumber) ? phoneNumber : undefined,
+      address,
+      pincode: Number.isFinite(pincode) ? pincode : undefined,
       amount:req.body.amount,
       paymentId:req.body.paymentId,
-      email:req.body.email,
+      email:req.body.email || savedAddress?.email || customerProfile?.email || '',
       userId:req.body.userId,
       products:req.body.products,
       
     });
-    order = await order.save();
+    const decrementedStock = [];
+    try {
+      for (const item of order.products) {
+        const quantity = Number(item.quantity) || 1;
+        const filter = { _id: item.productId, countInStock: { $gte: quantity } };
+        const update = { $inc: { countInStock: -quantity } };
+        if (item.variantId) {
+          filter.variants = {
+            $elemMatch: { _id: item.variantId, countInStock: { $gte: quantity } },
+          };
+          update.$inc['variants.$.countInStock'] = -quantity;
+        }
+        const product = await Product.findOneAndUpdate(filter, update, { new: true });
+
+        if (!product) {
+          const error = new Error(`Insufficient stock for ${item.productTitle || 'a product in this order'}`);
+          error.statusCode = 409;
+          throw error;
+        }
+        decrementedStock.push({ productId: product._id, variantId: item.variantId, quantity });
+      }
+
+      await order.save();
+    } catch (error) {
+      await Promise.all(decrementedStock.map(({ productId, variantId, quantity }) =>
+        Product.updateOne(
+          { _id: productId },
+          { $inc: {
+            countInStock: quantity,
+            ...(variantId ? { 'variants.$[variant].countInStock': quantity } : {}),
+          } },
+          variantId ? { arrayFilters: [{ 'variant._id': variantId }] } : {}
+        )
+      ));
+      throw error;
+    }
     res.status(201).json(order);
 
   } catch (error) {
     console.error("cart error:", error);
-    return res.status(500).json({
+    return res.status(error.statusCode || 500).json({
       status: false,
-      msg: "Something went wrong",
+      msg: "Order could not be saved",
+      error: error.message,
     });
   }
 });
@@ -61,7 +138,7 @@ router.get('/', async (req, res) => {
     const orderList = await OrderModal.find({ userId })
       .skip((page - 1) * perPage)
       .limit(perPage)
-      .sort({ createdAt: -1 }) // optional but recommended
+      .sort({ date: -1, _id: -1 })
       .exec();
 
     return res.status(200).json({
@@ -86,21 +163,27 @@ router.get('/vendor/:vendorId/products', async (req, res) => {
 
     const orders = await OrderModal.aggregate([
       // 1️⃣ Match orders that contain this vendor
-      {
-        $match: {
-          products: {
-            $elemMatch: { vendorId }
-          }
-        }
-      },
-
       // 2️⃣ Unwind products array
       { $unwind: "$products" },
 
       // 3️⃣ Keep only this vendor's products
       {
+        $lookup: {
+          from: "products",
+          let: { productId: "$products.productId" },
+          pipeline: [
+            { $match: { $expr: { $eq: [{ $toString: "$_id" }, "$$productId"] } } },
+            { $project: { vendorId: 1 } }
+          ],
+          as: "catalogProduct"
+        }
+      },
+      {
         $match: {
-          "products.vendorId": vendorId
+          $or: [
+            { "products.vendorId": vendorId },
+            { "catalogProduct.vendorId": vendorId }
+          ]
         }
       },
 
@@ -111,12 +194,14 @@ router.get('/vendor/:vendorId/products', async (req, res) => {
           paymentId: { $first: "$paymentId" },
           orderId: { $first: "$_id" },
           name: { $first: "$name" },
+          email: { $first: "$email" },
           phoneNumber: { $first: "$phoneNumber" },
+          userId: { $first: "$userId" },
           address: { $first: "$address" },
           pincode: { $first: "$pincode" },
           amount: { $first: "$amount" },
           status: { $first: "$status" },
-          createdAt: { $first: "$createdAt" },
+          date: { $first: "$date" },
 
           // Collect vendor products
           products: { $push: "$products" }
@@ -124,10 +209,10 @@ router.get('/vendor/:vendorId/products', async (req, res) => {
       },
 
       // 5️⃣ Sort latest payments first
-      { $sort: { createdAt: -1 } }
+      { $sort: { date: -1, _id: -1 } }
     ]);
 
-    res.status(200).json(orders);
+    res.status(200).json(await addCustomerContactFallbacks(orders));
 
   } catch (error) {
     console.error(error);
@@ -152,8 +237,22 @@ router.get('/vendor/:vendorId/payment/:paymentId', async (req, res) => {
 
       // 3️⃣ Keep only vendor products
       {
+        $lookup: {
+          from: "products",
+          let: { productId: "$products.productId" },
+          pipeline: [
+            { $match: { $expr: { $eq: [{ $toString: "$_id" }, "$$productId"] } } },
+            { $project: { vendorId: 1 } }
+          ],
+          as: "catalogProduct"
+        }
+      },
+      {
         $match: {
-          "products.vendorId": vendorId
+          $or: [
+            { "products.vendorId": vendorId },
+            { "catalogProduct.vendorId": vendorId }
+          ]
         }
       },
 
@@ -163,16 +262,20 @@ router.get('/vendor/:vendorId/payment/:paymentId', async (req, res) => {
           _id: "$_id",                 // Mongo Order ID
           paymentId: { $first: "$paymentId" },
           name: { $first: "$name" },
+          email: { $first: "$email" },
           phoneNumber: { $first: "$phoneNumber" },
+          userId: { $first: "$userId" },
           address: { $first: "$address" },
+          amount: { $first: "$amount" },
           status: { $first: "$status" },
-          createdAt: { $first: "$createdAt" },
+          date: { $first: "$date" },
           products: { $push: "$products" }
         }
       }
     ]);
 
-    res.status(200).json(orders[0] || null);
+    const enrichedOrders = await addCustomerContactFallbacks(orders);
+    res.status(200).json(enrichedOrders[0] || null);
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });

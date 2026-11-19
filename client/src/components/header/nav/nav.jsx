@@ -8,13 +8,14 @@ import Fruits_image from '../../../assets/images/fruits_offer.jpeg'
 import { MyContext } from '../../../App';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
-import {Link, useParams } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import MobileNav from './MobileNav';
 
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import MenuIcon from '@mui/icons-material/Menu';
 import CloseIcon from '@mui/icons-material/Close';
+import ClickAwayListener from '@mui/material/ClickAwayListener';
 
 
 
@@ -23,7 +24,20 @@ const nav = () => {
      const context = useContext(MyContext);
 
      const [value, setValue] = useState(0);
+     const [categoriesOpen, setCategoriesOpen] = useState(false);
+     const [categoryQuery, setCategoryQuery] = useState('');
      const { isDrawerOpen, setIsDrawerOpen } = useContext(MyContext);
+     const navigate = useNavigate();
+     const categories = Array.isArray(context.catData?.categoryList) ? context.catData.categoryList : [];
+     const matchingCategories = categories.filter((category) =>
+        category.name?.toLowerCase().includes(categoryQuery.trim().toLowerCase())
+     );
+
+     const chooseCategory = (categoryName) => {
+        setCategoriesOpen(false);
+        setCategoryQuery('');
+        navigate('/product', { state: { categoryName: categoryName === 'All Categories' ? null : categoryName } });
+     };
      const handleChange = (event, newValue) => {
          setValue(newValue);
        };
@@ -47,20 +61,41 @@ const nav = () => {
                 
 
 
-                <div className="col-sm-3 d-flex align-items-center">
-                    <Button 
-                        className="bg-g text-white catTab"
-                        variant="contained"
-                        startIcon={<GridViewOutlinedIcon />}
-                        // We remove the endIcon on small screens to keep it compact
-                    >
-                        <span className="d-none d-md-inline w-100">
-                        Browse All Categories
-                        </span>
-                        <span className="d-none d-md-inline ms-2">
-                        <KeyboardArrowDownIcon />
-                        </span>
-                    </Button>
+                <div className="col-sm-3 d-flex align-items-center position-relative browse-categories">
+                    <ClickAwayListener onClickAway={() => setCategoriesOpen(false)}>
+                      <div className="browse-categories-control">
+                        <Button
+                            className="bg-g text-white catTab"
+                            variant="contained"
+                            startIcon={<GridViewOutlinedIcon />}
+                            aria-expanded={categoriesOpen}
+                            aria-haspopup="listbox"
+                            onClick={() => setCategoriesOpen((open) => !open)}
+                        >
+                            <span className="d-none d-md-inline w-100">Browse All Categories</span>
+                            <span className="d-none d-md-inline ms-2"><KeyboardArrowDownIcon /></span>
+                        </Button>
+                        {categoriesOpen && <div className="browse-categories-menu">
+                          <input
+                            type="search"
+                            value={categoryQuery}
+                            onChange={(event) => setCategoryQuery(event.target.value)}
+                            placeholder="Search here..."
+                            aria-label="Search categories"
+                          />
+                          <ul role="listbox" aria-label="Categories">
+                            <li role="option" aria-selected="false" onClick={() => chooseCategory('All Categories')}>All Categories</li>
+                            {matchingCategories.map((category) => <li
+                              role="option"
+                              aria-selected="false"
+                              key={category.id || category._id || category.name}
+                              onClick={() => chooseCategory(category.name)}
+                            >{category.name}</li>)}
+                            {!matchingCategories.length && <li className="no-categories-found">No categories found</li>}
+                          </ul>
+                        </div>}
+                      </div>
+                    </ClickAwayListener>
                     </div>
 
             {/* --- MOBILE TOGGLE BUTTON --- */}

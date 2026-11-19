@@ -24,6 +24,7 @@ import { MyContext } from '../../App';
 import { useCartContext } from "../../context/CartContext";
 import { fetchDataFromApi } from '../../utils/Api';
 import CircularProgress from '@mui/material/CircularProgress';
+import { useWishlist } from '../../context/WishlistContext';
 import Drawer from '@mui/material/Drawer';
 import IconButton from '@mui/material/IconButton';
 import MenuIcon from '@mui/icons-material/Menu';
@@ -38,6 +39,7 @@ const Header = () => {
   
   
   const context = useContext(MyContext);
+  const { wishlistCount } = useWishlist();
   const history = useNavigate();
 
   const [isOpenDropDown, setisOpenDropDown] = useState(false);
@@ -50,6 +52,7 @@ const Header = () => {
   // bootstrap modal start
   const [show, setShow] = useState(false);
   const [searchFields, setSearchFields] = useState("");
+  const [showSearchSuggestions, setShowSearchSuggestions] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const handleShow =()=> setShow(true)
   const closeModal =()=>{
@@ -57,18 +60,6 @@ const Header = () => {
   }
 
   
-
-  const [categories, setCategories] = useState([
-    'Milk & Diaries',
-    'Clothing & Beauty',
-    'Fresh SeaFood',
-    'Pet Foods & Toys',
-    'Fast Food',
-    'Baking Material',
-    'Vegetables',
-    'Fresh Fruits',
-    'Bread & Juice'
-  ]);
 
   const { setIsDrawerOpen } = useContext(MyContext);
   const countryList = [];
@@ -131,18 +122,32 @@ useEffect(() => {
    
   }
 
+  const productsForSuggestions = Array.isArray(context.productData?.productList)
+    ? context.productData.productList
+    : Array.isArray(context.productData) ? context.productData : [];
+  const searchSuggestions = searchFields.trim().length >= 2
+    ? productsForSuggestions.filter((product) =>
+        product?.name?.toLowerCase().includes(searchFields.trim().toLowerCase())
+      ).slice(0, 7)
+    : [];
+
   const onChangeValue=(e)=>{
     setSearchFields(e.target.value);
+    setShowSearchSuggestions(true);
   }
 
-  const searchProducts=()=>{
+  const searchProducts=async (query = searchFields)=>{
+    const searchTerm = query.trim();
+    if (!searchTerm) return;
     setIsLoading(true);
-    fetchDataFromApi(`/api/search?q=${searchFields}`).then((res)=>{
-     context.setSearchData(res);
-     setIsLoading(false);
-     history('/search');
-
-    })
+    setShowSearchSuggestions(false);
+    try {
+      const res = await fetchDataFromApi(`/api/search?q=${encodeURIComponent(searchTerm)}`);
+      context.setSearchData(res);
+      history('/search');
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   
@@ -150,6 +155,8 @@ useEffect(() => {
 const handleKeyDown = (e) => {
     if (e.key === 'Enter') {
         searchProducts();
+    } else if (e.key === 'Escape') {
+        setShowSearchSuggestions(false);
     }
 };
   
@@ -189,7 +196,7 @@ const handleKeyDown = (e) => {
       <span className="d-flex align-items-center">
         <div className="icon-container">
           <FavoriteBorderOutlinedIcon />
-          <span className='badge bg-success rounded-circle p-1'>3</span>
+          {wishlistCount > 0 && <span className='badge bg-success rounded-circle p-1'>{wishlistCount}</span>}
         </div>
         {/* Hide text on screens smaller than 992px */}
         {context.windowWidth > 992 && <span className="ms-2">Wishlist</span>}
@@ -236,7 +243,7 @@ const handleKeyDown = (e) => {
              <ul className='dropDownMenu ml-auto'>
                             <li>
                               <Link to='/myaccount'><Button className='align-items-center'><PersonOutlineOutlinedIcon/>My Account</Button></Link>
-                              <Link to='/orders'><Button><LocationOnOutlinedIcon/>My Order</Button></Link>
+                              <Link to='/orders' onClick={(event) => { event.stopPropagation(); setisOpenDropDown(false); }}><Button><LocationOnOutlinedIcon/>My Orders</Button></Link>
                               <Button><FavoriteBorderOutlinedIcon />My Wishlist</Button>
                               <Button><SettingsOutlinedIcon/>Setting</Button>
                               <Button onClick={logout}><LogoutOutlinedIcon/>Sign Out</Button>
@@ -258,19 +265,30 @@ const handleKeyDown = (e) => {
         <div className="col-12 col-md-5 mt-3 mt-md-0 order-last order-md-2">
            <div className="headerSearch d-flex align-items-center ">
             
-              <Select className='d-none d-md-block' data={categories} placeholder={'All Categories'} icon={false}/>
-            
-              <div className="w-full search">
-                <input type="text" placeholder='Search for Items...' onChange={onChangeValue} onKeyDown={handleKeyDown}/>
+              <ClickAwayListener onClickAway={() => setShowSearchSuggestions(false)}>
+              <div className="search-autocomplete-control">
+              <div className="search search-with-suggestions">
+                <input type="text" value={searchFields} placeholder='Search for Items...' onChange={onChangeValue} onKeyDown={handleKeyDown} onFocus={() => setShowSearchSuggestions(true)} aria-autocomplete="list" aria-expanded={showSearchSuggestions && searchSuggestions.length > 0}/>
                 
                
                 {isLoading ? (
                 <CircularProgress size={20} />
             ) : (
-                <SearchOutlinedIcon className='cursor text-success' onClick={searchProducts}/>
+                <IconButton className="search-submit" aria-label="Search" onClick={() => searchProducts()} size="small">
+                  <SearchOutlinedIcon />
+                </IconButton>
             )}
-                
+                {showSearchSuggestions && searchSuggestions.length > 0 && <ul className="search-suggestions" role="listbox">
+                  {searchSuggestions.map((product) => <li key={product._id || product.id || product.name} role="option">
+                    <button type="button" onClick={() => {
+                      setSearchFields(product.name);
+                      searchProducts(product.name);
+                    }}>{product.name}</button>
+                  </li>)}
+                </ul>}
               </div>
+              </div>
+              </ClickAwayListener>
 
             </div>
         </div>

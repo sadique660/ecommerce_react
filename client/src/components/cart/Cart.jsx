@@ -1,11 +1,10 @@
-import React, { use, useContext, useEffect } from 'react'
+import React, { useContext } from 'react'
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
-import { useState } from 'react';
 import './Cart.css'
 import { CartContext } from '../../context/CartContext';
 import CartProducts from './CartProducts';
-import { TotalItem, TotalPrice, ShippingFee, Gst } from '../../reducer/CartReducer';
+import { TotalItem, TotalPrice } from '../../reducer/CartReducer';
 import { Link } from 'react-router-dom';
 import { postData } from '../../utils/Api';
 import empty_cart from '../../assets/images/empty_cart.png'
@@ -14,20 +13,13 @@ import { MyContext } from '../../App';
 
 
 const Cart = () => {
-  const [cartData, setCartData] = useState([]);
-  //const {myCart} = useContext(CartContext);
   const { myCart } = useCartContext();
   console.log("data to stoe in cart db", myCart);
   const context = useContext(MyContext);
-  useEffect(()=>{
-      setCartData(myCart);
-    },[myCart])
   
-  const tt = TotalPrice(myCart)* (0.05).toFixed(2);
-  const RoundValue = Math.round(tt);
-  const grandTotal= (TotalPrice(myCart)+ShippingFee(myCart)+RoundValue);
+  const grandTotal = TotalPrice(myCart);
 
-  if (cartData.length === 0){
+  if (myCart.length === 0){
             return <div className='mt-4'>
                 <center>
                   <h3>No Item in Cart</h3>
@@ -57,9 +49,9 @@ const Cart = () => {
         </table>
           
 
-          { cartData.map(p=>(
+          { myCart.map(p=>(
             
-            <CartProducts product={p} />
+            <CartProducts key={p._id ?? p.id ?? p.productId} product={p} />
 
           ))}
 
@@ -70,8 +62,6 @@ const Cart = () => {
   <div className="mt-4 border p-4 cart-summary">
     <h6>Total Items : {TotalItem(myCart)}</h6>
     <h6>Total Price : {TotalPrice(myCart)}</h6>
-    <h6>Shipping Fee : {ShippingFee(myCart)}</h6>
-    <h6>GST ({Gst(myCart)+'%'}) : {RoundValue}</h6>
     <hr />
     <h5>Grand Total : Rs. {grandTotal}</h5>
     <hr />

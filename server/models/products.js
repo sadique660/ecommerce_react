@@ -79,6 +79,15 @@
             type:String
         }
     ],
+    variants:[
+        {
+            label:{ type:String, required:true },
+            isDefault:{ type:Boolean, default:false },
+            price:{ type:Number, required:true, default:0 },
+            discountPrice:{ type:Number, default:0 },
+            countInStock:{ type:Number, required:true, default:0 }
+        }
+    ],
     dateCreated:{
         type: Date,
         default: Date.now

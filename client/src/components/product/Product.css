@@ -7,7 +7,7 @@
     border: 1px solid #3bb77e;
     overflow: hidden;
     border-radius: 5px;
-    padding: 20px;
+    padding: 12px;
     position: relative;
     transition: all 0.3s ease-in-out;
     margin-bottom: 10px;
@@ -32,6 +32,35 @@ box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
     object-fit: cover !important;
 }
 
+.productThumb .imgWrapper .product-wishlist-button {
+    position: absolute;
+    z-index: 2;
+    top: 7px;
+    right: 7px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    margin: 0 !important;
+    font-size: initial !important;
+    text-transform: none;
+    color: #75808a;
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 1px 5px rgba(20, 35, 50, 0.16);
+}
+.productThumb .imgWrapper .product-wishlist-button svg {
+    font-size: 21px !important;
+}
+.productThumb .imgWrapper .product-wishlist-button:hover {
+    color: #168451;
+    background: #eaf8f1;
+}
+.productThumb .imgWrapper .product-wishlist-button.is-active {
+    color: #22a568;
+}
+.productThumb .imgWrapper .product-wishlist-button.is-active:hover {
+    background: #eaf8f1;
+}
+
 .productThumb .imgWrapper img {
     width: 100%;
     height: 100%;
@@ -49,7 +78,7 @@ box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
     color: #000;
     opacity: 0.5;
     font-size: 12px;
-    margin-top: 10px;
+    margin-top: 4px;
 
 }
 .productThumb .tittle{
@@ -68,8 +97,73 @@ box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.23);
     font-weight: 600;
     font-size: 14px;
     text-decoration: none;
-    line-height: 10px;
+    line-height: 1.25;
     
+}
+
+/* Compact, aligned product-card details and price row. */
+.productThumb .info {
+    width: 100%;
+    padding: 6px 2px 2px !important;
+}
+.productThumb .info .tittle {
+    line-height: 1.25;
+    margin: 1px 0 2px !important;
+}
+.productThumb .info .tittle a {
+    font-size: 13px;
+    line-height: 1.25;
+}
+.productThumb .info > small {
+    line-height: 1.2;
+}
+.productThumb .info .MuiRating-root {
+    display: flex;
+    margin: 2px 0 3px;
+}
+.productThumb .info .priceWrapper {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    white-space: nowrap;
+}
+.productThumb .info .price {
+    width: auto;
+    margin: 0 !important;
+    font-size: 16px;
+    line-height: 1.2;
+    font-weight: 600;
+}
+.productThumb .info .oldPrice {
+    margin: 0 !important;
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.productThumb .info > .d-flex {
+    width: 100%;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) 74px;
+    align-items: center;
+    column-gap: 6px;
+    margin-top: 5px !important;
+}
+.productThumb .info .addBtn {
+    width: 74px !important;
+    min-width: 74px !important;
+    max-width: 74px;
+    flex: 0 0 74px;
+    height: 32px;
+    margin: 0 0 0 auto !important;
+    padding: 0 7px;
+    border-radius: 5px;
+    line-height: 1;
+    white-space: nowrap;
+}
+.productThumb .info .addBtn svg {
+    font-size: 18px !important;
+    padding: 0;
 }
 .productThumb .brand{
     color: rgba(0,0,0,0.7);
@@ -152,10 +246,18 @@ height: 30px;
 
     /* Make the Add button a square circle icon on mobile to save space */
     .productThumb .info .addBtn {
-        min-width: 32px !important;
-        width: 32px;
+        min-width: 36px !important;
+        max-width: 36px;
+        width: 36px !important;
         height: 32px;
         padding: 0 !important;
+        font-size: 0 !important;
+    }
+    .productThumb .info > .d-flex {
+        grid-template-columns: minmax(0, 1fr) 36px;
+    }
+    .productThumb .info .oldPrice {
+        display: none !important;
     }
     .productThumb:hover{
 box-shadow:none !important

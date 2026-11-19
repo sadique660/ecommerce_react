@@ -26,9 +26,12 @@ import { CartContext } from './context/CartContext';
 import Checkout from './pages/Checkout/Checkout';
 import axios from 'axios';
 import Orders from './pages/Orders/Orders';
+import OrderDetails from './pages/Orders/OrderDetails';
 import Search from './pages/Search/Search';
 import MyAccount from './pages/MyAccount/MyAccount';
 import OrderSuccess from './pages/OrderSuccess/OrderSuccess';
+import { WishlistProvider } from './context/WishlistContext';
+import Wishlist from './pages/Wishlist/Wishlist';
 
 
 
@@ -49,16 +52,6 @@ const App = () => {
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isDrawerOpen1, setIsDrawerOpen1] = useState(false);
-  const [cartData, setCartData] = useState({
-            // productTitle:'',
-            // image:'',
-            // rating:'',
-            // price:'',
-            // quantity:0,
-            // subTotal:0,
-            // productId:'',
-            // userId:''
-  });
   const [alertBox, setAlertBox] = useState({
     msg:"",
     color:"",
@@ -72,26 +65,26 @@ const App = () => {
   });
   
   
-  const {myCart} = useContext(CartContext);
+  const {myCart, dispatch: cartDispatch} = useContext(CartContext);
   
     useEffect(()=>{
       fetchDataFromApi("/api/category/").then((res)=>{
-        setCatData(res);
+        setCatData(res?.categoryList ? res : { categoryList: [] });
         console.log("Category  Data  is ", res);
         })
  
         fetchDataFromApi(`/api/products/featured`).then((res)=>{
-        setFeaturedProduct(res);
+        setFeaturedProduct(Array.isArray(res) ? res : []);
         })
   
         
         fetchDataFromApi(`/api/products/`).then((res)=>{
-        setProductData(res);
+        setProductData(res?.productList ? res : { productList: [] });
         //console.log("Featured Product indexPage is ", res);
         })
 
         fetchDataFromApi(`/api/subcategory/`).then((res)=>{
-        setSubCatData(res);
+        setSubCatData(res?.subcategoryList ? res : { subcategoryList: [] });
         //console.log("SubCategory  Product  is ", res);
         })
 
@@ -102,6 +95,20 @@ const App = () => {
          
         
     },[])
+
+    useEffect(() => {
+      const refreshInventory = async () => {
+        const [products, featured] = await Promise.all([
+          fetchDataFromApi('/api/products/'),
+          fetchDataFromApi('/api/products/featured'),
+        ]);
+        setProductData(products?.productList ? products : { productList: [] });
+        setFeaturedProduct(Array.isArray(featured) ? featured : []);
+      };
+
+      window.addEventListener('inventory-updated', refreshInventory);
+      return () => window.removeEventListener('inventory-updated', refreshInventory);
+    }, []);
 
      useEffect(() => {
       const storedUser = localStorage.getItem("user");
@@ -164,44 +171,67 @@ const App = () => {
     })
   };
 
-  const addCart=(data)=>{
+  const addCart = async (data) => {
     console.log("App me Id", data);
-    const user = JSON.parse(localStorage.getItem("user"))
-            
-            setCartData({
-            productTitle:data.data?.name,
-            image:data.data?.images?.[0],
-            rating:data.data?.rating,
-            price:data.data?.discountPrice,
-            quantity:1,
-            subTotal:data.data?.discountPrice,
-            productId:data.data?.id,
-            userId:user?.userId,
-            vendorId:data.data?.vendorId
+    let user = null;
+    try {
+      user = JSON.parse(localStorage.getItem("user") || "null");
+    } catch (error) {
+      console.error("Could not read the saved user:", error);
+    }
 
-            })
-           
-  }
+    const product = data?.data;
+    if (!product || !user?.userId) {
+      setAlertBox({ open: true, color: "error", msg: "Please sign in to save your cart." });
+      return;
+    }
 
-  useEffect(()=>{
-    //console.log("Tana tan",cartData);
-    postData(`/api/cart/add/`, cartData).then((res)=>{
-      if(res.status!==false){
-          setAlertBox({
-          open: true,
-          color: "success",
-          msg: "Product Added to the Cart !"
+    const quantity = Math.max(1, Number(data.quantity) || 1);
+    const unitPrice = Number(product.discountPrice) > 0 ? product.discountPrice : product.price;
+
+    try {
+      const response = await postData(`/api/cart/add/`, {
+        productTitle: product.name,
+        image: product.images?.[0] || product.image || "",
+        rating: product.rating || 0,
+        price: Number(product.discountPrice) > 0 ? product.discountPrice : product.price,
+        quantity,
+        subTotal: unitPrice * quantity,
+        productId: product.id ?? product._id,
+        variantId: product.variantId || '',
+        variantLabel: product.variantLabel || '',
+        userId: user.userId,
+        vendorId: product.vendorId || "",
+      });
+
+      if (response?.cart?._id) {
+        cartDispatch({
+          type: 'SYNC_CART_ITEM',
+          productId: String(product.id ?? product._id),
+          variantId: String(product.variantId || ''),
+          variantLabel: String(product.variantLabel || ''),
+          cartItemId: String(response.cart._id),
         });
       }
-      if(res.status===false){
-        setAlertBox({
-          open: true,
-          color: "success",
-          msg: "Product Already added to the cart !"
-        })
+
+      setAlertBox({
+        open: true,
+        color: "success",
+        msg: response?.status === false
+          ? "Product is already in your cart."
+          : "Product added to your cart.",
+      });
+    } catch (error) {
+      console.error("Failed to save cart item:", error);
+      setAlertBox({
+        open: true,
+        color: "error",
+        msg: error.response?.status === 409
+          ? "Product is already in your cart."
+          : "Could not save the cart item. Please try again.",
+      });
     }
-    })
-  },[cartData])
+  };
 
   
 
@@ -241,8 +271,6 @@ const App = () => {
     setUser,
     countryLIst,
     addCart,
-    cartData,
-    setCartData,
     cartItems, 
     setCartItems,
     searchData,
@@ -258,6 +286,7 @@ const App = () => {
   }
   return (
     <BrowserRouter>
+    <WishlistProvider>
     <MyContext.Provider value={values}>
        <Snackbar open={alertBox.open} autoHideDuration={6000} onClose={handleClose}>
         <Alert
@@ -283,11 +312,13 @@ const App = () => {
         <Route exact={true} path="/lastviewd" element={<LastViewdProducts/>}/>
         <Route exact={true} path="/singleproducts/:id" element={<SingleProducts/>}/>
         <Route exact={true} path="/cart" element={<Cart/>}/>
+        <Route exact={true} path="/wishlist" element={<Wishlist/>}/>
         <Route exact={true} path="/signin" element={<SignIn/>}/>
         <Route exact={true} path="/signup" element={<SignUp/>}/>
         <Route exact={true} path="/myorders" element={<MyOrders/>}/>
         <Route exact={true} path="/checkout" element={<Checkout/>}/>
         <Route exact={true} path="/orders" element={<Orders/>}/>
+        <Route path="/orders/:paymentId" element={<OrderDetails/>}/>
         <Route exact={true} path="/search" element={<Search/>}/>
         <Route exact={true} path="/myaccount" element={<MyAccount/>}/>
         <Route exact={true} path="/ordersuccess" element={<OrderSuccess/>}/>
@@ -296,7 +327,8 @@ const App = () => {
         isHeaderFooterShow === true && <Footer/>
       }
       
-      </MyContext.Provider>
+    </MyContext.Provider>
+    </WishlistProvider>
     </BrowserRouter>
       
     

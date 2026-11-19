@@ -13,6 +13,7 @@ import { fetchDataFromApi, postData, editData } from '../../utils/Api';
 import { MyContext } from '../../App'; 
 import { useNavigate } from 'react-router-dom';
 import OutlinedInput from '@mui/material/OutlinedInput';
+import ProductVariants from '../../components/ProductVariants/ProductVariants';
 
 const ITEM_HEIGHT = 48;
 const ITEM_PADDING_TOP = 8;
@@ -41,6 +42,7 @@ const ProductEdit = () => {
   const [productRams, setProductRams]= useState([]);
   const [productWeight, setProductWeight]= useState([]);
   const [productSize, setProductSize] = useState([]);
+  const [productVariants, setProductVariants] = useState([]);
   
 const [ratingValue, setRatingValue] = useState(1)
   const [isFeaturedValue, setIsFeaturedValue] = useState('');
@@ -86,10 +88,10 @@ const [ratingValue, setRatingValue] = useState(1)
                    brand:res.brand,
                    price:res.price,
                    discountPrice:res.discountPrice,
-                   category:res.category,
+                   category:res.category?._id || res.category?.id || res.category,
                    categoryName:res.categoryName,
                    subCategoryId:res.subCategoryId,
-                   subCat:res.subCat.subCatName,
+                   subCat:res.subCat?._id || res.subCat?.id || res.subCat,
                    countInStock:res.countInStock,
                    rating:res.rating,
                    isFeatured:res.isFeatured,
@@ -101,12 +103,13 @@ const [ratingValue, setRatingValue] = useState(1)
                  })
                  setIsFeaturedValue(res.isFeatured);
                  setRatingValue(res.Rating);
-                 setCategoryVal(res.category);
-                 setSubCategoryVal(res.subCat);
+                 setCategoryVal(res.category?._id || res.category?.id || res.category);
+                 setSubCategoryVal(res.subCat?._id || res.subCat?.id || res.subCat);
                  setIsFeaturedValue(res.isFeatured);
                  setProductRams(res.productRAMS);
                  setProductSize(res.productSIZE);
                  setProductWeight(res.productWEIGHT);
+                 setProductVariants(Array.isArray(res.variants) ? res.variants : []);
                  setProductImgArr(res.images);
                  
                   
@@ -210,8 +213,16 @@ const [ratingValue, setRatingValue] = useState(1)
   }
 
   const addProductImages = () =>{
-    setProductImgArr(prevArray => [...prevArray, productImages.current.value]);
-    productImages.current.value='';
+    const files = Array.from(productImages.current.files || []);
+    if (!files.length) return;
+    Promise.all(files.map((file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
+      reader.readAsDataURL(file);
+    }))).then((images) => setProductImgArr((prev) => [...prev, ...images]))
+      .catch((error) => context.setAlertBox({ open: true, color: 'error', msg: error.message }));
+    productImages.current.value = '';
   }
  
   
@@ -249,7 +260,7 @@ const [ratingValue, setRatingValue] = useState(1)
                 try{
                     setIsLoading(true);
                     context.setProgress(20);
-                      editData(`/api/products/product/${id}`, formFields).then((res) =>{
+                      editData(`/api/products/product/${id}`, { ...formFields, images: productImgArr, variants: productVariants }).then((res) =>{
                           fetchDataFromApi('/api/products/product').then((res) => {
                                 setProductData(res);
                                 setIsLoading(false);
@@ -491,7 +502,7 @@ const [ratingValue, setRatingValue] = useState(1)
                 </div>
               </div>
 
-              <div className='row'>
+              <div className='row legacy-variant-fields'>
                               <div className='col'>
                                
                                 <div className='form-group'>
@@ -590,12 +601,14 @@ const [ratingValue, setRatingValue] = useState(1)
 
 
 
+                  <ProductVariants variants={productVariants} onChange={setProductVariants} />
+
                   <div className='row'>
                 <div className='col'>
                   <div className='form-group'>
                     <h6>PRODUCT IMAGE</h6>
                      <div className='position-relative inputBtn'>
-                      <input type='text' ref={productImages} style={{paddingRight:'100px'}} name='images' onChange={inputChange} />
+                      <input type='file' ref={productImages} style={{paddingRight:'100px'}} name='images' accept='image/*' multiple />
                       <Button className='btn-blue' onClick={addProductImages}>Add</Button>
                      </div>
                   </div>

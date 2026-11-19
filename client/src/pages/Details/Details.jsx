@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react'
-import {Link} from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Rating from '@mui/material/Rating';
 import InnerImageZoom from 'react-inner-image-zoom';
 import 'react-inner-image-zoom/lib/styles.min.css';
@@ -15,7 +15,6 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
 import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined';
-import CompareArrowsOutlinedIcon from '@mui/icons-material/CompareArrowsOutlined';
 import Sidebar from '../../components/sidebar/Sidebar'
 import Button from '@mui/material/Button';
 import Form from 'react-bootstrap/Form';
@@ -42,13 +41,14 @@ const Details = () => {
   const { dispatch } = useCartContext(CartContext);
   const {getSingleProduct, isSingleLoading, singleProduct} = useProductContext();
   const [data, setData] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [relatedProductsData, setRelatedProductsData] = useState([]);
   const [lastViewdProducts, setLastViewdProducts] = useState([]);
   const [cartData, setCartData] = useState({});
   
   
   const {id} = useParams();
+  const navigate = useNavigate();
   const context = useContext(MyContext);
     
   
@@ -57,6 +57,11 @@ const Details = () => {
         setLoading(true);
 
         fetchDataFromApi(`/api/products/product/${id}`).then((res1)=>{
+          if (!res1 || res1.isAxiosError || !res1.id) {
+            setData(null);
+            setLoading(false);
+            return;
+          }
           setData(res1);
           setLoading(false);
           
@@ -76,7 +81,12 @@ const Details = () => {
                postData('/api/lastviewd/create', res1)
           
          })
-  },[])
+  },[id])
+
+  useEffect(() => {
+    setActiveSize(0);
+    setInputValue(1);
+  }, [id]);
  
 
   
@@ -112,7 +122,8 @@ const Details = () => {
     }
     
     const plus=()=>{
-      if(inputValue<=9){
+      const availableStock = Number(selectedVariant?.countInStock ?? data.countInStock ?? 10);
+      if(inputValue < Math.min(availableStock, 10)){
       setInputValue(inputValue+1);
       }
       
@@ -137,12 +148,77 @@ const Details = () => {
             //context.addCart(detail);
             console.log("Single cart Data here-", detail)
     }*/
-     const showAlert = (data) =>{
-      context.addCart(data);
+     const showAlert = (data, quantity = 1) =>{
+      context.addCart({ ...data, quantity });
       console.log("Hurrey- Single page cart--", data)
 
    
   }
+
+  const categoryName = data.category?.name || data.categoryName;
+  const legacyOptions = categoryName === 'Fashion'
+    ? data.productSIZE
+    : categoryName === 'Grocery'
+      ? data.productWEIGHT
+      : categoryName === 'Electronics'
+        ? data.productRAMS
+        : [];
+  const configurationOptions = Array.isArray(data.variants) && data.variants.length > 0
+    ? data.variants
+    : (legacyOptions || []).map((label) => ({ label, price: data.price, discountPrice: data.discountPrice, countInStock: data.countInStock }));
+  const selectedVariant = configurationOptions[activeSize] || null;
+  useEffect(() => {
+    const defaultIndex = configurationOptions.findIndex((option) => option.isDefault);
+    setActiveSize(defaultIndex >= 0 ? defaultIndex : 0);
+    setInputValue(1);
+  }, [data]);
+  const regularPrice = Number(selectedVariant?.price ?? data.price) || 0;
+  const salePrice = Number(selectedVariant?.discountPrice ?? data.discountPrice) || 0;
+  const unitPrice = salePrice > 0 ? salePrice : regularPrice;
+  const availableStock = Number(selectedVariant?.countInStock ?? data.countInStock) || 0;
+  const buyAmount = unitPrice * Math.max(1, Number(inputValue) || 1);
+
+  const getSelectedProduct = () => ({
+    ...data,
+    productId: data.productId || data.id || data._id,
+    productTitle: data.name || data.productTitle,
+    image: data.images?.[0] || data.image || '',
+    price: unitPrice,
+    regularPrice,
+    discountPrice: selectedVariant ? Number(selectedVariant.discountPrice) || 0 : salePrice,
+    countInStock: availableStock,
+    variantId: selectedVariant?._id || '',
+    variantLabel: selectedVariant?.label || '',
+  });
+
+  const buyNow = async () => {
+    if (availableStock <= 0) return;
+    const quantity = Math.max(1, Number(inputValue) || 1);
+    const buyNowItem = {
+      ...data,
+      productId: data.productId || data.id || data._id,
+      productTitle: data.name || data.productTitle,
+      image: data.images?.[0] || data.image || '',
+      ...getSelectedProduct(),
+      price: unitPrice,
+      regularPrice,
+      discountPrice: selectedVariant ? Number(selectedVariant.discountPrice) || 0 : salePrice,
+      variantId: selectedVariant?._id || '',
+      variantLabel: selectedVariant?.label || '',
+      quantity,
+    };
+
+    if (context.isLogin) {
+      navigate('/checkout', { state: { buyNowItem } });
+      return;
+    }
+
+    sessionStorage.setItem('pendingBuyNowItem', JSON.stringify(buyNowItem));
+    navigate('/signin');
+  };
+
+  if (loading) return <section className="detailsPage"><div className="container py-5">Loading product details…</div></section>;
+  if (!data || data.isAxiosError || !data.id) return <section className="detailsPage"><div className="container py-5">Product details are unavailable. <Link to="/cart">Return to cart</Link></div></section>;
 
   return (
     
@@ -212,62 +288,34 @@ const Details = () => {
                      <span className='text-success'>(32 Reviews)</span>
                    </div>
                    <div className="col-12 priceSec d-flex align-items-center flex-nowrap">
-    <span className='text-g priceLarge'>Rs. {data?.discountPrice}</span>
+    <span className='text-g priceLarge'>Rs. {unitPrice}</span>
     
     <div className="ml-2 d-flex flex-column priceMini">
-        <span className='text-org'>{data?.discount}% Off</span>
-        <span className='priceOld'>Rs {data?.price}</span>
+        {regularPrice > unitPrice && <span className='text-org'>{Math.round(((regularPrice - unitPrice) / regularPrice) * 100)}% Off</span>}
+        {regularPrice > unitPrice && <span className='priceOld'>Rs {regularPrice}</span>}
     </div>
 </div>
                    <p className='description'>{data?.description}
                     </p>
                     <div className="product_config d-flex align-items-center">
-                      {data.category?.name === 'Fashion' && <span>Size</span>}
-                      {data.category?.name === 'Grocery' && <span>Weight</span>}
-                      {data.category?.name === 'Electronics' && <span>RAM/Storage</span>}
+                      {configurationOptions.length > 0 && <span>{categoryName === 'Fashion' ? 'Size' : categoryName === 'Grocery' ? 'Weight' : categoryName === 'Electronics' ? 'Configuration' : 'Option'}</span>}
 
 
                      
                       <ul className='list list-inline mb-0 pl-4'>
-                        {data.category?.name === 'Fashion' &&
-                          data?.productSIZE?.map((size, i) => (
-                            <li key={i} className="list-inline-item">
-                              <a
-                                className={`tag ${activeSize === i ? 'active' : ''}`}
-                                onClick={() => isActive(i)}
-                              >
-                                {size}
-                              </a>
-                            </li>
-                          ))
-                        }
-                        {data.category?.name === 'Grocery' &&
-                          data?.productWEIGHT?.map((weight, i) => (
-                            <li key={i} className="list-inline-item">
-                              <a
-                                className={`tag ${activeSize === i ? 'active' : ''}`}
-                                onClick={() => isActive(i)}
-                              >
-                                {weight}
-                              </a>
-                            </li>
-                          ))
-                        }
-                        {data.category?.name === 'Electronics' &&
-                          data?.productRAMS?.map((storage, i) => (
-                            <li key={i} className="list-inline-item">
-                              <a
-                                className={`tag ${activeSize === i ? 'active' : ''}`}
-                                onClick={() => isActive(i)}
-                              >
-                                {storage}
-                              </a>
-                            </li>
-                          ))
-                        }
-
-                        
-                        
+                        {configurationOptions.map((option, i) => (
+                          <li key={option._id || `${option.label}-${i}`} className="list-inline-item">
+                            <button
+                              type="button"
+                              className={`tag ${activeSize === i ? 'active' : ''}`}
+                              aria-pressed={activeSize === i}
+                              style={activeSize === i ? { border: '2px solid #168451', backgroundColor: '#d9f4e6', color: '#0b6037', fontWeight: 700 } : undefined}
+                              onClick={() => { isActive(i); setInputValue(1); }}
+                            >
+                              {option.label}
+                            </button>
+                          </li>
+                        ))}
 
                       </ul>
                   </div>
@@ -282,16 +330,19 @@ const Details = () => {
     
     {/* Buttons container forced to stay in one line */}
     <div className="addToCart d-flex align-items-center flex-nowrap ml-2">
-        <button className='btn_addtocart' onClick={() => {
-            dispatch({type:"Add", product:data});
-            showAlert({data:data});
+        <button className='btn_addtocart' disabled={availableStock <= 0} onClick={() => {
+            const selectedProduct = getSelectedProduct();
+            dispatch({type:"Add", product:selectedProduct, quantity:inputValue});
+            showAlert({data:selectedProduct}, inputValue);
         }}>
             <ShoppingCartOutlinedIcon/>
-            <span className="btn-text">Add to Cart</span>
+            <span className="btn-text">{availableStock <= 0 ? 'Unavailable' : 'Add to Cart'}</span>
+        </button>
+        <button className="btn_buy_now" disabled={availableStock <= 0} onClick={buyNow}>
+          {availableStock <= 0 ? 'Unavailable' : `Buy at ₹${buyAmount}`}
         </button>
         
         <button className='btn_heart'><FavoriteBorderOutlinedIcon/></button>
-        <button className='btn_compare'><CompareArrowsOutlinedIcon/></button>
     </div>
 </div>
                 </div>

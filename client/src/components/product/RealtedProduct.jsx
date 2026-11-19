@@ -11,6 +11,7 @@ import { LazyLoadImage } from 'react-lazy-load-image-component';
 import ShoppingCartOutlinedIcon from '@mui/icons-material/ShoppingCartOutlined';
 import { fetchDataFromApi } from '../../utils/Api';
 import { MyContext } from '../../App';
+import WishlistButton from './WishlistButton';
 const RelatedProduct = (props) => {
   //https://dummyjson.com/products
 
@@ -57,6 +58,7 @@ const RelatedProduct = (props) => {
                   <div className="col border" key={index}>
                           <div className='productThumb' style={{ border: 'none' }}> {/* Remove individual thumb border to prevent double borders */}
                               <div className="imgWrapper">
+                                  <WishlistButton product={item} />
                                   <Link to={`/product/details/${item.id}`}>
                                       <LazyLoadImage className='w-100' src={item.images[0]} effect="blur" />
                                   </Link>

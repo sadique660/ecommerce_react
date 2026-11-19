@@ -122,7 +122,7 @@ const SignIn = () => {
     setTimeout(() => {
        //history("/dashboard");
        setIsLoading(false);
-       window.location.href = "/";
+       window.location.href = sessionStorage.getItem('pendingBuyNowItem') ? "/checkout" : "/";
        context.setisRemoveSidebarAndHeader(false);
     }, 2000);
     

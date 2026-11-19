@@ -53,6 +53,13 @@
     width: 300px !important;
     max-width: 300px !important;
 }
+.cart-variant-label{
+    display: block;
+    margin: 0 0 3px;
+    color: #68788e;
+    font-size: 12px;
+    line-height: 1.35;
+}
 .item_td{
     text-align: left !important;
 }

@@ -7,15 +7,36 @@ const jwt = require('jsonwebtoken');
 
 router.post('/add', async (req, res) => {
   try {
-    const { productTitle, image, rating, price, quantity, subTotal, productId, userId, vendorId } = req.body;
+    const { productTitle, image, rating, price, quantity, subTotal, productId, userId, vendorId, variantId, variantLabel } = req.body;
     
     // Check if this product is already in this user's cart
-    const existingItem = await CartModal.findOne({ productId, userId });
+    const existingItem = await CartModal.findOne({
+      productId,
+      userId,
+      $and: [
+        variantId
+          ? { variantId }
+          : { $or: [{ variantId: '' }, { variantId: { $exists: false } }] },
+        variantLabel
+          ? { variantLabel }
+          : { $or: [{ variantLabel: '' }, { variantLabel: { $exists: false } }] },
+      ],
+    });
 
     if (existingItem) {
-      return res.status(409).json({
-        status: false,
-        msg: "Product already added in the cart",
+      const updatedItem = await CartModal.findByIdAndUpdate(
+        existingItem._id,
+        {
+          quantity: (Number(existingItem.quantity) || 0) + (Number(quantity) || 1),
+          subTotal: (Number(existingItem.quantity) + (Number(quantity) || 1)) * (Number(price) || 0),
+          price,
+        },
+        { new: true }
+      );
+      return res.status(200).json({
+        status: true,
+        msg: "Cart quantity updated",
+        cart: updatedItem,
       });
     }
       
@@ -29,6 +50,8 @@ router.post('/add', async (req, res) => {
       quantity,
       subTotal,
       productId,
+      variantId: variantId || '',
+      variantLabel: variantLabel || '',
       userId,
       vendorId
     });
@@ -67,6 +90,25 @@ router.get('/', async (req, res)=>{
         res.status(500).json({success:false});
     }
 })
+
+// Remove purchased cart lines after a successful order.
+router.post('/clear', async (req, res) => {
+  try {
+    const { userId, productIds } = req.body;
+    if (!userId || !Array.isArray(productIds) || productIds.length === 0) {
+      return res.status(400).json({ message: 'userId and productIds are required' });
+    }
+
+    const result = await CartModal.deleteMany({
+      userId,
+      productId: { $in: productIds.map(String) },
+    });
+    return res.status(200).json({ removedCount: result.deletedCount });
+  } catch (error) {
+    console.error('cart clear error:', error);
+    return res.status(500).json({ message: 'Could not clear purchased cart items' });
+  }
+});
 
 
 /*

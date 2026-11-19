@@ -357,6 +357,15 @@ useEffect(() => {
                                                 <div className="info">
                                                     <h6>{item.name}</h6>
                                                     <p>{item.description}</p>
+                                                    {Array.isArray(item.variants) && item.variants.length > 0 && (
+                                                      <small className="d-block text-muted">
+                                                        Options: {item.variants.map((option, optionIndex) => (
+                                                          <span key={option._id || `${option.label}-${optionIndex}`}>
+                                                            {option.label}{option.isDefault || (!item.variants.some((variant) => variant.isDefault) && optionIndex === 0) ? ' (default)' : ''} - Rs.{Number(option.discountPrice) > 0 ? option.discountPrice : option.price}{optionIndex < item.variants.length - 1 ? ' | ' : ''}
+                                                          </span>
+                                                        ))}
+                                                      </small>
+                                                    )}
                                                 </div>
                                                 </div>
                                             </td>

@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import './App.css';
+import './admin-theme.css';
 import "bootstrap/dist/css/bootstrap.min.css";
 import Dashboard from './pages/Home/Dashboard';
 import Header from './components/Header/Header';

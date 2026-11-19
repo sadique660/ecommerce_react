@@ -1,4 +1,4 @@
-import React, { useContext, useEffect } from 'react'
+﻿import React, { useContext, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import HomeOutlinedIcon from '@mui/icons-material/HomeOutlined';
 import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
@@ -23,6 +23,9 @@ import IconButton from '@mui/material/IconButton';
 import MenuIcon from '@mui/icons-material/Menu';
 import Drawer from '@mui/material/Drawer';
 import CloseIcon from '@mui/icons-material/Close';
+import { getDefaultVariant, getDisplayPrice } from '../../utils/productVariants';
+import '../../components/product/Product.css';
+import WishlistButton from '../../components/product/WishlistButton';
 
 const Search = () => {
 
@@ -33,6 +36,7 @@ const Search = () => {
   const [catData, setCatData] = useState([]);
   const {dispatch} = useContext(CartContext); 
   const context = useContext(MyContext)
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const {isDrawerOpen1, setIsDrawerOpen1 } = useContext(MyContext);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -183,10 +187,13 @@ const Search = () => {
   {loading && (<h3>Loading...</h3>)}
   
   {products?.map((item, index)=>{
+    const defaultVariant = getDefaultVariant(item);
+    const displayPrice = getDisplayPrice(item);
     return (
       <div className="col border" key={index}>
         <div className='productThumb' style={{ border: 'none' }}> {/* Remove individual thumb border to prevent double borders */}
             <div className="imgWrapper">
+                <WishlistButton product={item} />
                 <Link to={`/product/details/${item.id}`}>
                     <LazyLoadImage className='w-100' src={item.images[0]} effect="blur" />
                 </Link>
@@ -197,18 +204,21 @@ const Search = () => {
                 <p className='tittle'>
                     <Link>{item?.name?.length > 20 ? item?.name?.slice(0, 20) + "..." : item?.name}</Link>
                 </p>
+                {defaultVariant?.label && <small className="d-block text-muted mb-1">{defaultVariant.label}</small>}
                 <Rating name="half-rating-read" defaultValue={item.rating} precision={0.5} readOnly size="small" />
                 
                 <div className='d-flex align-items-center justify-content-between mt-2'>
                     <div className="priceWrapper">
-                        <span className='price'>₹{item.discountPrice}</span>
-                        <span className='oldPrice d-none d-sm-inline ms-1'>₹{item.price}</span>
+                        <span className='price'>₹{displayPrice.price}</span>
+                        {displayPrice.regularPrice > displayPrice.price && <span className='oldPrice d-none d-sm-inline ms-1'>₹{displayPrice.regularPrice}</span>}
                     </div>
                     <Button
                           className="addBtn"
                           onClick={() => {
-                            dispatch({ type: "Add", product: item });
-                            showAlert({data:item});
+                            const variant = getDefaultVariant(item);
+                            const productToAdd = variant ? { ...item, price: displayPrice.price, regularPrice: displayPrice.regularPrice, discountPrice: Number(variant.discountPrice) || 0, countInStock: variant.countInStock, variantId: variant._id || '', variantLabel: variant.label } : item;
+                            dispatch({ type: "Add", product: productToAdd });
+                            context.addCart({ data: productToAdd });
                           }}
                         >
                           Add

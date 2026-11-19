@@ -13,10 +13,12 @@ import axios from 'axios';
 import { useEffect, useState } from 'react'
 import SlideProduct from '../../components/product/SlideProduct';
 import { fetchDataFromApi } from '../../utils/Api';
+import Tabs from '@mui/material/Tabs';
+import Tab from '@mui/material/Tab';
 
 
 const Home = () => {
-  
+  const [featuredTab, setFeaturedTab] = useState(0);
 
   
   return (
@@ -34,31 +36,31 @@ const Home = () => {
 
       <section className='homeProducts pt-0'>
         <div className="container-fluid">
-          <div className="d-flex align-items-center">
-            <h5 className='hd mb-1 mt-0 ml-0'> Featured Products</h5>
-            <ul className='list list-inline ml-0 filterTab d-none d-md-block'>
-              
-              <li className='list-inline-item'>
-                <a className='cursor'>Featured</a>
-                </li>
-
-                <li className='list-inline-item'>
-                  <a className='cursor'>popular</a>
-                </li>
-
-               <li className='list-inline-item'>
-                <a className='cursor'>New Added</a>
-               </li>
-              </ul>
-              </div>
-              <br/>
+          <div className="d-flex flex-column flex-md-row align-items-md-center justify-content-between pb-2">
+            <h5 className='hd mb-2 mb-md-0 mt-0 ml-0'>Featured Products</h5>
+            <div className="col-12 col-md-7 tabs">
+              <Tabs
+                value={featuredTab}
+                onChange={(_, value) => setFeaturedTab(value)}
+                variant="scrollable"
+                scrollButtons="auto"
+                allowScrollButtonsMobile
+                className="filterTab"
+                aria-label="Featured product categories"
+              >
+                <Tab label="Featured" value={0} className="tabItem" />
+                <Tab label="Popular" value={1} className="tabItem" />
+                <Tab label="New Added" value={2} className="tabItem" />
+              </Tabs>
+            </div>
+          </div>
                   
                   
               <div className="row homeProdutRow2 ">
                 <div className="col-md-2 d-none d-md-block">
                     <img src={Banner_Featured} alt="" className='w-100 bannerFeatured'  />
                 </div>
-              <SlideProduct/>
+              <SlideProduct selectedTab={featuredTab} />
                 
                
                 
