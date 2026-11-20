@@ -1,6 +1,28 @@
 const {AddressModal} = require('../models/address.js');
 const express = require('express');
+const jwt = require('jsonwebtoken');
 const router = express.Router();
+
+const verifyCustomer = (req, res, customerId) => {
+  const authorization = req.headers.authorization || '';
+  const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : '';
+  const secret = process.env.JWT_SECRET || process.env.JSON_WEB_TOKEN_SECRETE_KET;
+  if (!token || !secret) {
+    res.status(401).json({ message: 'Sign in to manage your address' });
+    return false;
+  }
+  try {
+    const payload = jwt.verify(token, secret);
+    if (String(payload.id) !== String(customerId)) {
+      res.status(403).json({ message: 'You can only manage your own address' });
+      return false;
+    }
+    return true;
+  } catch {
+    res.status(401).json({ message: 'Your session has expired. Please sign in again.' });
+    return false;
+  }
+};
 
 
 // insert address into database
@@ -79,6 +101,26 @@ router.post('/add', async (req, res) => {
 
 
 //get the category detail by id
+router.put('/:customerId', async (req, res) => {
+  try {
+    const { customerId } = req.params;
+    if (!verifyCustomer(req, res, customerId)) return;
+    const { fullName, addressLine1, addressLine2 = '', city = '', state = '', country = 'India', pincode, phoneNumber = '', email = '' } = req.body;
+    if (!fullName?.trim() || !addressLine1?.trim() || !String(pincode || '').trim()) {
+      return res.status(400).json({ message: 'Name, delivery address and pincode are required' });
+    }
+    const address = await AddressModal.findOneAndUpdate(
+      { customerId },
+      { $set: { fullName: fullName.trim(), addressLine1: addressLine1.trim(), addressLine2: addressLine2.trim(), city: city.trim(), state: state.trim(), country: country.trim(), pincode: String(pincode).trim(), phoneNumber: String(phoneNumber).trim(), email: email.trim(), customerId } },
+      { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+    );
+    return res.json(address);
+  } catch (error) {
+    console.error('Could not save address:', error);
+    return res.status(500).json({ message: 'Address could not be saved' });
+  }
+});
+
 router.get('/:customerId', async (req, res) => {
   try {
     const address = await AddressModal.findOne({

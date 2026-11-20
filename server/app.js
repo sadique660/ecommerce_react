@@ -29,6 +29,7 @@ const cart = require('./routes/cart.js');
 const order = require('./routes/order.js');
 const search = require('./routes/search.js');
 const address = require('./routes/address.js');
+const reviews = require('./routes/reviews.js');
 
 
 app.use('/api/category', categoryRoutes);
@@ -41,6 +42,7 @@ app.use('/api/cart', cart);
 app.use('/api/order', order);
 app.use('/api/search', search);
 app.use('/api/address', address);
+app.use('/api/reviews', reviews);
 
 
 

@@ -1,0 +1,18 @@
+{
+  "expo": {
+    "name": "Shopstick",
+    "slug": "shopstick",
+    "scheme": "shopstick",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-asset"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

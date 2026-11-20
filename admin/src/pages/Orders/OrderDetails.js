@@ -73,6 +73,21 @@ alert(order._id);
   }
 };
 
+const handleProductStatusChange = async (line, newStatus) => {
+  const previousOrder = order;
+  setOrder((prev) => ({ ...prev, products: prev.products.map((item) => item._id === line._id ? { ...item, status: newStatus } : item) }));
+  try {
+    const updatedOrder = await editData(
+      `/api/order/${order._id}/products/${line._id}/status`,
+      { status: newStatus, vendorId }
+    );
+    setOrder(updatedOrder);
+  } catch (error) {
+    console.error("Failed to update product order status", error);
+    setOrder(previousOrder);
+  }
+};
+
 
 
   return (
@@ -127,28 +142,6 @@ alert(order._id);
             </span>
           ) : null}
 
-           <span>
-            
-               <FormControl sx={{ m: 1, minWidth: 120 }} size="small">
-                  <InputLabel id="demo-select-small-label">Update</InputLabel>
-                  <Select
-                    labelId="demo-select-small-label"
-                    id="demo-select-small"
-                    value={statusValue}
-                    label="Update"
-                    onChange={handleChange}
-                  >
-                    <MenuItem value="">
-                      <em>None</em>
-                    </MenuItem>
-                    <MenuItem value="confirmed">Confirm</MenuItem>
-                    <MenuItem value="pending">Still Pending</MenuItem>
-                    
-                  </Select>
-                </FormControl>
-            </span> 
-        
-        
       </div>
 
       <div className="order-grid">
@@ -171,11 +164,24 @@ alert(order._id);
         <div className="card">
           <h3>Product Details</h3>
           {order?.products?.map((item) => (
-            <div className="product-row" key={item.id}>
+            <div className="product-row" key={item._id || item.id}>
               <img src={item.image} alt={item.productTitle} />
               <div>
                 <p><strong>{item.productTitle}</strong></p>
                               <p>Qty: {item.quantity}</p>
+                <p>Product status: <strong>{item.status || order.status || 'pending'}</strong></p>
+                <FormControl sx={{ mt: 1, minWidth: 190 }} size="small">
+                  <InputLabel id={`status-${item._id}`}>Update product status</InputLabel>
+                  <Select labelId={`status-${item._id}`} value={item.status || order.status || 'pending'} label="Update product status" onChange={(event) => handleProductStatusChange(item, event.target.value)}>
+                    <MenuItem value="pending">Pending</MenuItem>
+                    <MenuItem value="confirmed">Confirmed</MenuItem>
+                    <MenuItem value="processing">Processing</MenuItem>
+                    <MenuItem value="shipped">Shipped</MenuItem>
+                    <MenuItem value="out_for_delivery">Out for delivery</MenuItem>
+                    <MenuItem value="delivered">Delivered</MenuItem>
+                    <MenuItem value="cancelled">Cancelled</MenuItem>
+                  </Select>
+                </FormControl>
                 <p>Price: ₹{item.price}</p>
                 <p>SubTotal: ₹{item.total} </p>
               </div>

@@ -15,15 +15,15 @@
     },
     addressLine2 : {
         type : String,
-        required:true
+        default: ''
     },
     city : {
         type : String,
-        required:true
+        default: ''
     },
     state : {
         type : String,
-        required:true
+        default: ''
     },
     pincode : {
         type : String,
