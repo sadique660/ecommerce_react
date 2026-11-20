@@ -3,6 +3,7 @@ const { AddressModal } = require('../models/address');
 const { CustomerModal } = require('../models/customer');
 const { Product } = require('../models/products');
 const express = require('express');
+const jwt = require('jsonwebtoken');
 const router = express.Router();
 
 const addCustomerContactFallbacks = async (orders) => Promise.all(orders.map(async (order) => {
@@ -19,15 +20,32 @@ const addCustomerContactFallbacks = async (orders) => Promise.all(orders.map(asy
   };
 }));
 
+const ownsUserId = (req, res, userId) => {
+  const authorization = req.headers.authorization || '';
+  const token = authorization.startsWith('Bearer ') ? authorization.slice(7) : '';
+  const secret = process.env.JWT_SECRET || process.env.JSON_WEB_TOKEN_SECRETE_KET;
+  if (!token || !secret) { res.status(401).json({ message: 'Sign in to view orders' }); return false; }
+  try {
+    const payload = jwt.verify(token, secret);
+    if (String(payload.id) !== String(userId)) { res.status(403).json({ message: 'You can only view your own orders' }); return false; }
+    return true;
+  } catch {
+    res.status(401).json({ message: 'Your session has expired. Please sign in again.' });
+    return false;
+  }
+};
+
 // signup route — corrected
 
 router.post('/add', async (req, res) => {
   try {
-    // Payment callbacks and client-side recovery can submit the same order again.
-    const existingOrder = await OrderModal.findOne({ paymentId: req.body.paymentId });
-    if (existingOrder) {
-      return res.status(200).json(existingOrder);
-    }
+    const checkoutId = String(req.body.paymentId || '').trim();
+    if (!checkoutId) return res.status(400).json({ message: 'Payment ID is required' });
+    const existingOrders = await OrderModal.find({ checkoutId }).sort({ date: -1 });
+    if (existingOrders.length) return res.status(200).json({ orders: existingOrders });
+    // Backward compatibility for orders created before vendor order splitting.
+    const legacyOrder = await OrderModal.findOne({ paymentId: checkoutId });
+    if (legacyOrder) return res.status(200).json({ orders: [legacyOrder] });
 
     const savedAddress = req.body.userId
       ? await AddressModal.findOne({ customerId: req.body.userId })
@@ -49,21 +67,52 @@ router.post('/add', async (req, res) => {
 
     //const { productTitle, image, rating, price, quantity, subTotal, productId, userId } = req.body;
    
-    const order = new OrderModal({
+    const requestedProducts = Array.isArray(req.body.products) ? req.body.products : [];
+    if (!requestedProducts.length) return res.status(400).json({ message: 'An order must contain products' });
+    const vendorGroups = new Map();
+    for (const item of requestedProducts) {
+      const productId = item.productId || item.id || item._id;
+      const catalogProduct = await Product.findById(productId).select('vendorId');
+      if (!catalogProduct) {
+        const error = new Error(`Product ${item.productTitle || ''} could not be found`);
+        error.statusCode = 400;
+        throw error;
+      }
+      const vendorId = String(catalogProduct.vendorId || '').trim();
+      if (!vendorId) {
+        const error = new Error(`Product ${item.productTitle || ''} has no vendor assigned`);
+        error.statusCode = 400;
+        throw error;
+      }
+      if (!vendorGroups.has(vendorId)) vendorGroups.set(vendorId, []);
+      vendorGroups.get(vendorId).push({
+        ...item,
+        productId: String(catalogProduct._id),
+        vendorId,
+        status: 'pending',
+        statusHistory: [{ status: 'pending', updatedAt: new Date() }],
+      });
+    }
+
+    const orderBase = {
       name:req.body.name || savedAddress?.fullName || customerProfile?.name,
       phoneNumber: Number.isFinite(phoneNumber) ? phoneNumber : undefined,
       address,
       pincode: Number.isFinite(pincode) ? pincode : undefined,
-      amount:req.body.amount,
-      paymentId:req.body.paymentId,
       email:req.body.email || savedAddress?.email || customerProfile?.email || '',
       userId:req.body.userId,
-      products:req.body.products,
-      
-    });
+      checkoutId,
+    };
+    const orders = [...vendorGroups.entries()].map(([vendorId, products]) => new OrderModal({
+      ...orderBase,
+      paymentId: `${checkoutId}-${vendorId}`,
+      amount: products.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 1), 0),
+      products,
+    }));
     const decrementedStock = [];
+    const savedOrders = [];
     try {
-      for (const item of order.products) {
+      for (const item of orders.flatMap((vendorOrder) => vendorOrder.products)) {
         const quantity = Number(item.quantity) || 1;
         const filter = { _id: item.productId, countInStock: { $gte: quantity } };
         const update = { $inc: { countInStock: -quantity } };
@@ -83,8 +132,9 @@ router.post('/add', async (req, res) => {
         decrementedStock.push({ productId: product._id, variantId: item.variantId, quantity });
       }
 
-      await order.save();
+      for (const order of orders) savedOrders.push(await order.save());
     } catch (error) {
+      if (savedOrders.length) await OrderModal.deleteMany({ _id: { $in: savedOrders.map((order) => order._id) } });
       await Promise.all(decrementedStock.map(({ productId, variantId, quantity }) =>
         Product.updateOne(
           { _id: productId },
@@ -97,7 +147,7 @@ router.post('/add', async (req, res) => {
       ));
       throw error;
     }
-    res.status(201).json(order);
+    res.status(201).json({ orders: savedOrders });
 
   } catch (error) {
     console.error("cart error:", error);
@@ -110,6 +160,18 @@ router.post('/add', async (req, res) => {
 });
 
 //fetching order details user wise
+router.get('/user/:userId', async (req, res) => {
+  try {
+    const { userId } = req.params;
+    if (!ownsUserId(req, res, userId)) return;
+    const orders = await OrderModal.find({ userId }).sort({ date: -1, _id: -1 }).lean();
+    return res.json(orders);
+  } catch (error) {
+    console.error('Could not fetch user orders:', error);
+    return res.status(500).json({ message: 'Orders could not be loaded' });
+  }
+});
+
 router.get('/', async (req, res) => {
   try {
     const page = Math.max(parseInt(req.query.page) || 1, 1);
@@ -180,12 +242,10 @@ router.get('/vendor/:vendorId/products', async (req, res) => {
       },
       {
         $match: {
-          $or: [
-            { "products.vendorId": vendorId },
-            { "catalogProduct.vendorId": vendorId }
-          ]
+          "catalogProduct.vendorId": vendorId
         }
       },
+      { $addFields: { "products.vendorId": { $arrayElemAt: ["$catalogProduct.vendorId", 0] } } },
 
       // 4️⃣ Group by paymentId
       {
@@ -249,12 +309,10 @@ router.get('/vendor/:vendorId/payment/:paymentId', async (req, res) => {
       },
       {
         $match: {
-          $or: [
-            { "products.vendorId": vendorId },
-            { "catalogProduct.vendorId": vendorId }
-          ]
+          "catalogProduct.vendorId": vendorId
         }
       },
+      { $addFields: { "products.vendorId": { $arrayElemAt: ["$catalogProduct.vendorId", 0] } } },
 
       // 4️⃣ Group back
       {
@@ -345,6 +403,45 @@ router.delete('/:id', async(req, res) =>{
         
      });
 })
+
+router.put('/:orderId/products/:lineId/status', async (req, res) => {
+  try {
+    const { orderId, lineId } = req.params;
+    const allowedStatuses = ['pending', 'confirmed', 'processing', 'shipped', 'out_for_delivery', 'delivered', 'cancelled'];
+    const status = String(req.body.status || '').toLowerCase();
+    if (!allowedStatuses.includes(status)) return res.status(400).json({ message: 'Invalid product order status' });
+
+    const order = await OrderModal.findById(orderId);
+    if (!order) return res.status(404).json({ message: 'Order not found' });
+    const line = order.products.id(lineId);
+    if (!line) return res.status(404).json({ message: 'Product order not found' });
+
+    const catalogProduct = line.productId ? await Product.findById(line.productId).select('vendorId') : null;
+    const ownerVendorId = catalogProduct?.vendorId || line.vendorId;
+    if (!req.body.vendorId || String(ownerVendorId) !== String(req.body.vendorId)) {
+      return res.status(403).json({ message: 'You cannot update this product order' });
+    }
+
+    const orderFallbackStatus = order.status || 'pending';
+    order.products.forEach((item) => {
+      if (!item.status) item.status = orderFallbackStatus;
+      if (!item.statusHistory?.length) item.statusHistory.push({ status: item.status, updatedAt: order.date || new Date() });
+    });
+    const previousStatus = line.status;
+    if (previousStatus !== status) line.statusHistory.push({ status, updatedAt: new Date() });
+    line.status = status;
+
+    const productStatuses = order.products.map((item) => item.status || order.status || 'pending');
+    order.status = productStatuses.every((itemStatus) => itemStatus === productStatuses[0])
+      ? productStatuses[0]
+      : 'in progress';
+    await order.save();
+    return res.json(order);
+  } catch (error) {
+    console.error('Could not update product order status:', error);
+    return res.status(500).json({ message: 'Product order status could not be updated' });
+  }
+});
 
 router.put('/:orderId', async (req, res) => {
   try {

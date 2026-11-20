@@ -26,6 +26,7 @@
         type : String,
         required:true
     },
+    checkoutId: { type: String, index: true },
     email : {
         type : String,
         default: ''
@@ -59,7 +60,12 @@
             },
             vendorId:{
                 type:String
-            }
+            },
+            status: { type: String },
+            statusHistory: [{
+                status: { type: String, required: true },
+                updatedAt: { type: Date, default: Date.now },
+            }],
         }
     ],
     status:{

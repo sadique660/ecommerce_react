@@ -64,7 +64,7 @@ router.get('/', async(req, res) =>{
             const totalPages = Math.ceil(totalPosts / perPage);
             
     
-            if(page > totalPages){
+            if(page > totalPages && req.query.categoryName===undefined && req.query.categoryId===undefined && req.query.subCategoryId===undefined){
                 return res.status(404).json({message:"Page Not Found !"})
             }
 
@@ -72,6 +72,10 @@ router.get('/', async(req, res) =>{
             // fetching all products with category name
             if(req.query.categoryName!==undefined){
                 productList= await Product.find({categoryName:req.query.categoryName}).populate("category subCat");
+            }
+            // fetching all products by category document id
+            else if(req.query.categoryId!==undefined){
+                productList= await Product.find({category:req.query.categoryId}).populate("category subCat");
             }
             // fetching all products with sub category id
             else if(req.query.subCategoryId!==undefined){
