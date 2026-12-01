@@ -6,7 +6,7 @@ import reducer from "../reducer/ProductReducer";
 const AppContext = createContext();
 
 
-const API = "http://localhost:4000/api/products";
+const API = `${(import.meta.env.VITE_API_BASE_URL || "https://ecommerce-backend-3mc5.onrender.com").replace(/\/$/, "")}/api/products`;
 //const API = "https://fakestoreapi.com/products";
 //const API = "https://api.escuelajs.co/api/v1/products"
 const initialState = {

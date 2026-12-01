@@ -2,7 +2,7 @@ import axios from 'axios';
 //require('dotenv/config');
 //require('dotenv').config();
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:4000';
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'https://ecommerce-backend-3mc5.onrender.com').replace(/\/$/, '');
 
 export const fetchDataFromApi = async (url)=>{
     try{
