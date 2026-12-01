@@ -1,0 +1,75 @@
+.imgWrapper_cart{
+    width: 70px !important;
+    max-width: 70px !important;
+    margin-right: 0px;
+}
+.image_cart{
+    width: 80px;
+    height: 100px;
+    margin-right: 5px;
+}
+.buttons{
+    width: 30%;
+    display: flex;
+    margin-bottom: 10px;
+    
+    
+}
+.buttons button{
+    border: 1px solid black;
+    width: 30px;
+    height: 30px;
+    padding: 5px;
+    margin-right: 5px;
+    padding-top: 1px;
+
+}
+.btn_remove{
+    width: 40px;
+    justify-content: center;
+    inherits:inherit;
+
+}
+.detail .description{
+    font-size: 14px;
+    font-weight: 400;
+}
+.table-responsive .table .thead-dark{
+    background-color: #eec9c9 !important;
+    height: 100px;
+    padding-left: 10px !important;
+    
+}
+.header-tr{
+    background-color: rgb(230, 226, 226) !important;
+    margin-left: 10px !important;
+    height:40px !important;
+    border-radius: 25px !important;
+    padding: 15px 10x !important;
+    border: 1px solid rgb(214, 207, 207);
+
+}
+.productBox{
+    width: 300px !important;
+    max-width: 300px !important;
+}
+.item_td{
+    text-align: left !important;
+}
+.css-i0l71t-MuiRating-root{
+    font-size: 15px !important;
+}
+.price{
+    font-weight: 500;
+    color: #3bb77e;
+    font-size: 18px;
+    width: 20%;
+}
+.oldPrice{
+    font-size: 16px;
+    font-weight: 500;
+    text-decoration: line-through;
+    margin-left: 30px !important;
+    margin-left: 0px !important;
+    color: black !important;
+}

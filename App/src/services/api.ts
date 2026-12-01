@@ -2,7 +2,8 @@ import axios from 'axios';
 
 export const api = axios.create({
   baseURL: process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:4000',
-  timeout: 12000,
+  // Render free instances can take a while to wake from sleep.
+  timeout: 90000,
   headers: { Accept: 'application/json' },
 });
 
@@ -73,8 +74,16 @@ export async function getOrder(orderId: string) {
   return data as Order;
 }
 export async function signIn(email: string, password: string) {
-  const { data } = await api.post('/api/user/signin', { email, password });
-  return data;
+  // A sleeping Render instance may drop the first connection while it wakes.
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      const { data } = await api.post('/api/user/signin', { email, password });
+      return data;
+    } catch (error) {
+      if (attempt > 0 || !axios.isAxiosError(error) || error.response) throw error;
+      await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+  }
 }
 export async function signUp(name: string, phone: string, email: string, password: string) {
   const { data } = await api.post('/api/user/signup', { name, phone, email, password });

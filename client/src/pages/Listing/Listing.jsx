@@ -22,6 +22,7 @@ import './Listing.css';
 import '../../components/product/Product.css';
 import WishlistButton from '../../components/product/WishlistButton';
 import { getDefaultVariant, getDisplayPrice } from '../../utils/productVariants';
+import { sortProducts } from '../../utils/sortProducts';
 import IconButton from '@mui/material/IconButton';
 import MenuIcon from '@mui/icons-material/Menu';
 import Drawer from '@mui/material/Drawer';
@@ -38,8 +39,11 @@ const Listing = () => {
   //const {myName} = useProductContext();
   const [isOpenDropDown, setisOpenDropDown] = useState(false);
   const [isOpenDropDown1, setisOpenDropDown1] = useState(false);
+  const [itemsPerPage, setItemsPerPage] = useState('50');
+  const [sortBy, setSortBy] = useState('Featured');
   const [productData, setProductData] = useState([]);
-  const [catData, setCatData] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [appliedPriceRange, setAppliedPriceRange] = useState(null);
   const {id} = useParams();
   const [loading, setLoading] = useState(false);
 
@@ -55,12 +59,50 @@ const toggleSidebar = () => {
 };
 
   useEffect(()=>{
+    setSelectedCategory('');
+    setAppliedPriceRange(null);
     fetchDataFromApi(`/api/products?subCategoryId=${id}`).then((res)=>{
       setProductData(res);
-      console.log("Props ==", props.data)
     })
 
   },[id])
+
+  const sourceProducts = Array.isArray(productData?.productList) ? productData.productList : [];
+  const categoryProducts = selectedCategory
+    ? sourceProducts.filter((product) => {
+        const categoryName = product.category?.name || product.categoryName || '';
+        return String(categoryName).toLowerCase() === selectedCategory.toLowerCase();
+      })
+    : sourceProducts;
+  const visibleProducts = appliedPriceRange
+    ? categoryProducts.filter((product) => {
+        const price = Number(getDisplayPrice(product).price);
+        return price >= appliedPriceRange[0] && price <= appliedPriceRange[1];
+      })
+    : categoryProducts;
+
+  const handleCategorySelect = (categoryName) => {
+    setSelectedCategory(categoryName);
+    setAppliedPriceRange(null);
+  };
+  const sortedProducts = sortProducts(visibleProducts, sortBy);
+  const displayedProducts = itemsPerPage === 'All'
+    ? sortedProducts
+    : sortedProducts.slice(0, Number(itemsPerPage));
+  const pageSizeOptions = ['50', '100', '150', '200', 'All'];
+  const sortOptions = ['Featured', 'Price: Low to High', 'Price: High to Low', 'Release Date', 'Average Rating'];
+
+  const choosePageSize = (size) => {
+    setItemsPerPage(size);
+    setisOpenDropDown(false);
+    setisOpenDropDown1(false);
+  };
+
+  const chooseSort = (option) => {
+    setSortBy(option);
+    setisOpenDropDown1(false);
+    setisOpenDropDown(false);
+  };
 
   
   return (
@@ -93,14 +135,19 @@ const toggleSidebar = () => {
           <MenuIcon />
         </IconButton>
         <p className='mb-0'>
-          We Found <span className='text-success'>{productData?.productList?.length}</span> Items for You!
+          We Found <span className='text-success'>{visibleProducts.length}</span> Items for You!
         </p>
       </div>
     </div>
 
     {/* Sidebar - Hidden on mobile, shown via drawer */}
     <div className={`col-md-3 col-lg-2 sidebarWrapper d-none d-md-block ${isSidebarOpen ? 'open' : ''}`}>
-      <Sidebar />
+      <Sidebar
+        products={categoryProducts}
+        selectedCategory={selectedCategory}
+        onCategorySelect={handleCategorySelect}
+        onPriceFilter={setAppliedPriceRange}
+      />
     </div>
 
     {/* Mobile Drawer for Sidebar */}
@@ -113,7 +160,12 @@ const toggleSidebar = () => {
        <IconButton onClick={() => setIsDrawerOpen1(false)} color="inherit">
                         <CloseIcon />
                  </IconButton>
-     <Sidebar/>
+     <Sidebar
+       products={categoryProducts}
+       selectedCategory={selectedCategory}
+       onCategorySelect={handleCategorySelect}
+       onPriceFilter={setAppliedPriceRange}
+     />
     
     </Drawer>
 
@@ -121,35 +173,27 @@ const toggleSidebar = () => {
       {/* Desktop Only: Full Top Strip with Count + Filters */}
       <div className="col-12 d-none d-md-flex topStrip align-items-center">
         <p className='mb-0'>
-          We Found <span className='text-success'>{productData?.productList?.length}</span> Items for You!
+          We Found <span className='text-success'>{visibleProducts.length}</span> Items for You!
         </p>
-        <div className="ml-auto d-flex align-items-center">
+        <div className="product-toolbar-actions d-flex align-items-center">
           <div className="tab_">
-            <Button className="btn_ w-0" onClick={()=>setisOpenDropDown(!isOpenDropDown)}>
-              <GridViewOutlinedIcon/>Show: 50
+            <Button className="btn_ product-toolbar-button" aria-haspopup="menu" aria-expanded={isOpenDropDown} onClick={()=>{setisOpenDropDown(!isOpenDropDown); setisOpenDropDown1(false);}}>
+              <GridViewOutlinedIcon/>Show: {itemsPerPage}
             </Button>
             {isOpenDropDown && (
-              <ul className='dropDownMenu'>
-                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>50</Button></li>
-                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>100</Button></li>
-                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>150</Button></li>
-                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>200</Button></li>
-                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>All</Button></li>
+              <ul className='dropDownMenu productToolbarMenu' role="menu">
+                {pageSizeOptions.map((size) => <li key={size} role="none"><Button role="menuitem" className={itemsPerPage === size ? 'selected' : ''} onClick={()=>choosePageSize(size)}>{size} items</Button></li>)}
               </ul>
             )}
           </div>
           
           <div className="tab_ ml-2 position-relative">
-            <Button className="btn_ w-0" onClick={()=>setisOpenDropDown1(!isOpenDropDown1)}>
-              <FilterListOutlinedIcon/>Sort By: Featured
+            <Button className="btn_ product-toolbar-button" aria-haspopup="menu" aria-expanded={isOpenDropDown1} onClick={()=>{setisOpenDropDown1(!isOpenDropDown1); setisOpenDropDown(false);}}>
+              <FilterListOutlinedIcon/>Sort By: {sortBy}
             </Button>
             {isOpenDropDown1 && (
-              <ul className='dropDownMenu'>
-                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Featured</Button></li>
-                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Price: Low to High</Button></li>
-                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Price: High to Low</Button></li>
-                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Release Date</Button></li>
-                <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Average Rating</Button></li>
+              <ul className='dropDownMenu productToolbarMenu' role="menu">
+                {sortOptions.map((option) => <li key={option} role="none"><Button role="menuitem" className={sortBy === option ? 'selected' : ''} onClick={()=>chooseSort(option)}>{option}</Button></li>)}
               </ul>
             )}
           </div>
@@ -158,22 +202,18 @@ const toggleSidebar = () => {
 
       {/* Mobile Only: Filter Controls - Below the header */}
       <div className=" col-12 mt-0 d-flex d-md-none align-items-center mb-3 tabHead ">
-        <div className="tab_ flex-fill mr-1">
+        <div className="tab_ flex-fill mr-1 position-relative">
           <Button 
             className="btn_ w-100 text-truncate px-2" 
-            onClick={()=>setisOpenDropDown(!isOpenDropDown)}
+            onClick={()=>{setisOpenDropDown(!isOpenDropDown); setisOpenDropDown1(false);}}
             style={{ fontSize: '0.85rem' }}
           >
             <GridViewOutlinedIcon style={{ fontSize: '18px', marginRight: '4px' }}/>
-            Show: 50
+            Show: {itemsPerPage}
           </Button>
           {isOpenDropDown && (
-            <ul className='dropDownMenu'>
-              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>50</Button></li>
-              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>100</Button></li>
-              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>150</Button></li>
-              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>200</Button></li>
-              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown(false)}>All</Button></li>
+            <ul className='dropDownMenu productToolbarMenu' role="menu">
+              {pageSizeOptions.map((size) => <li key={size} role="none"><Button role="menuitem" className={itemsPerPage === size ? 'selected' : ''} onClick={()=>choosePageSize(size)}>{size} items</Button></li>)}
             </ul>
           )}
         </div>
@@ -181,19 +221,15 @@ const toggleSidebar = () => {
         <div className="tab_ flex-fill ml-1 position-relative">
           <Button 
             className="btn_ w-100 text-truncate px-2" 
-            onClick={()=>setisOpenDropDown1(!isOpenDropDown1)}
+            onClick={()=>{setisOpenDropDown1(!isOpenDropDown1); setisOpenDropDown(false);}}
             style={{ fontSize: '0.85rem' }}
           >
             <FilterListOutlinedIcon style={{ fontSize: '18px', marginRight: '4px' }}/>
-            Sort: Featured
+            Sort: {sortBy}
           </Button>
           {isOpenDropDown1 && (
-            <ul className='dropDownMenu'>
-              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Featured</Button></li>
-              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Price: Low to High</Button></li>
-              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Price: High to Low</Button></li>
-              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Release Date</Button></li>
-              <li><Button className='align-items-center' onClick={()=>setisOpenDropDown1(false)}>Average Rating</Button></li>
+            <ul className='dropDownMenu productToolbarMenu' role="menu">
+              {sortOptions.map((option) => <li key={option} role="none"><Button role="menuitem" className={sortBy === option ? 'selected' : ''} onClick={()=>chooseSort(option)}>{option}</Button></li>)}
             </ul>
           )}
         </div>
@@ -204,7 +240,7 @@ const toggleSidebar = () => {
       <div className="productRow row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-0">
   {loading && (<h3>Loading...</h3>)}
   
-  {productData?.productList?.length!==0 && productData?.productList?.map((item, index)=>{
+  {displayedProducts.map((item, index)=>{
     const defaultVariant = getDefaultVariant(item);
     const displayPrice = getDisplayPrice(item);
     return (

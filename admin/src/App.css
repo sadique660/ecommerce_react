@@ -49,6 +49,15 @@ body.dark .dropdown_list li.MuiButtonBase-root svg{color: #fff !important;}
 #account-menu li{font-size: 14px !important; padding: 12px 15px !important;}
 #account-menu li svg{font-size: 18px !important;}
 #notifications .MuiPaper-elevation{width: 380px;}
+#cart-notifications .MuiPaper-elevation{width: 380px;}
+.notificationBell{position:relative;}
+.notificationBadge{position:absolute;top:-3px;right:-2px;min-width:17px;height:17px;padding:0 4px;border-radius:10px;background:#e53935;color:#fff;font-size:10px;font-weight:700;line-height:17px;text-align:center;}
+.notificationAvatar{width:36px !important;height:36px !important;margin:0 8px 0 2px;background:#1f67e8 !important;color:#fff !important;font-size:14px !important;}
+.orderNotificationItem{align-items:flex-start !important;white-space:normal !important;}
+.orderNotificationItem .dropdownInfo{min-width:0;}
+.orderNotificationItem .dropdownInfo h5{padding-left:0;margin:0 0 3px;}
+.orderNotificationItem .dropdownInfo p{margin:0;color:#0858f7;}
+.notificationEmpty{padding:24px 18px;text-align:center;color:#667085;font-size:14px;}
 .dropdown_list {margin-bottom: 2px;}
 .dropdown_list .head{padding: 0px 0px;}
 .dropdown_list .head h5{font-size: 18px; font-weight: 600;}

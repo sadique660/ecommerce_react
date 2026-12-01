@@ -1,0 +1,57 @@
+.modal-dialog .modal-content {
+    width:240%;
+    height:500px;
+    display: flex;
+    overflow: hidden;
+    margin-right: 10px;
+    align-items: center ;
+    margin-left: -350px;
+    
+
+    
+}
+.modal-footer{
+    height: 120px;
+    background-color: #222;
+    position: fixed;
+    display: flex;
+    margin-top: 430px;
+    width: 100%;
+    border: none;
+}
+.btn-pay{
+    width: 200px;
+    margin-left: 20px;
+    background-color: rgb(243, 70, 137);
+    outline: none;
+    border: none;
+}
+.btn-close1{
+    width:200px;
+    margin-left: 40px;
+    
+}
+.cart-heading{
+    width: 100%;
+    height: 50px;
+    background: rgba(240, 237, 237, 0.932);
+    align-items: center;
+    margin: 0px;
+    border-radius: 10px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+.cart-items{
+    width: 100%;
+    margin: 0px;
+
+}
+.cart-image-small{
+    height: 80px;
+    width: 60px;
+}
+.sidepanel{
+    height: 300px;
+    border:1px solid rgba(0,0,0,0.1);
+    border-radius: 10px;
+}

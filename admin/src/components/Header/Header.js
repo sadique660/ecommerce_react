@@ -1,7 +1,6 @@
-import React, { useContext, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import logo from '../../assets/images/logo_icon1.png'
-import my_image from '../../assets/images/my_image.jpg'
 import Button from '@mui/material/Button';
 import { MdMenuOpen } from "react-icons/md";
 import { IoMdMenu } from "react-icons/io";
@@ -27,7 +26,7 @@ import PersonAdd from '@mui/icons-material/PersonAdd';
 import Settings from '@mui/icons-material/Settings';
 import Logout from '@mui/icons-material/Logout';
 import { MyContext } from '../../App';
-import UserAvatarImage from '../UserAvatarImage/UserAvatarImage';
+import { fetchDataFromApi } from '../../utils/Api';
 
 
 const Header = () => {
@@ -35,6 +34,10 @@ const Header = () => {
   const [anchorElnotif, setAnchorElnotif] = useState(null);
   const [anchorElemail, setAnchorElemail] = useState(null);
   const [anchorElcart, setAnchorElcart] = useState(null);
+  const [orderNotifications, setOrderNotifications] = useState([]);
+  const [seenNotificationIds, setSeenNotificationIds] = useState([]);
+  const [cartNotifications, setCartNotifications] = useState([]);
+  const [seenCartNotificationIds, setSeenCartNotificationIds] = useState([]);
   
 
   const open = Boolean(anchorEl);
@@ -44,19 +47,105 @@ const Header = () => {
 
   const context = useContext(MyContext);
   const history = useNavigate();
+  const vendorId = context.user?.userId;
+  const notificationStorageKey = `seen-order-notifications-${vendorId || 'guest'}`;
+  const cartNotificationStorageKey = `seen-cart-notifications-${vendorId || 'guest'}`;
+
+  useEffect(() => {
+    try {
+      const storedIds = JSON.parse(localStorage.getItem(notificationStorageKey) || '[]');
+      setSeenNotificationIds(Array.isArray(storedIds) ? storedIds : []);
+    } catch {
+      setSeenNotificationIds([]);
+    }
+  }, [notificationStorageKey]);
+
+  useEffect(() => {
+    try {
+      const storedIds = JSON.parse(localStorage.getItem(cartNotificationStorageKey) || '[]');
+      setSeenCartNotificationIds(Array.isArray(storedIds) ? storedIds : []);
+    } catch {
+      setSeenCartNotificationIds([]);
+    }
+  }, [cartNotificationStorageKey]);
+
+  const loadOrderNotifications = useCallback(async () => {
+    if (!vendorId) {
+      setOrderNotifications([]);
+      return;
+    }
+    const result = await fetchDataFromApi(`/api/order/vendor/${vendorId}/products`);
+    if (Array.isArray(result)) setOrderNotifications(result);
+  }, [vendorId]);
+
+  useEffect(() => {
+    loadOrderNotifications();
+    const intervalId = window.setInterval(loadOrderNotifications, 30000);
+    return () => window.clearInterval(intervalId);
+  }, [loadOrderNotifications]);
+
+  const loadCartNotifications = useCallback(async () => {
+    if (!vendorId) {
+      setCartNotifications([]);
+      return;
+    }
+    const result = await fetchDataFromApi(`/api/cart/vendor/${vendorId}`);
+    if (Array.isArray(result)) setCartNotifications(result);
+  }, [vendorId]);
+
+  useEffect(() => {
+    loadCartNotifications();
+    const intervalId = window.setInterval(loadCartNotifications, 30000);
+    return () => window.clearInterval(intervalId);
+  }, [loadCartNotifications]);
+
+  const notificationId = (order) => String(order.paymentId || order.orderId || order._id || '');
+  const unreadNotificationCount = orderNotifications.filter((order) => !seenNotificationIds.includes(notificationId(order))).length;
+  const markNotificationsSeen = () => {
+    const ids = orderNotifications.map(notificationId).filter(Boolean);
+    setSeenNotificationIds(ids);
+    localStorage.setItem(notificationStorageKey, JSON.stringify(ids));
+  };
+  const cartNotificationId = (item) => `${item._id || item.id || ''}:${item.quantity || 0}:${item.updatedAt || item.createdAt || ''}`;
+  const unreadCartNotificationCount = cartNotifications.filter((item) => !seenCartNotificationIds.includes(cartNotificationId(item))).length;
+  const markCartNotificationsSeen = () => {
+    const ids = cartNotifications.map(cartNotificationId).filter((id) => !id.startsWith(':'));
+    setSeenCartNotificationIds(ids);
+    localStorage.setItem(cartNotificationStorageKey, JSON.stringify(ids));
+  };
+  const openCartNotifications = (event) => {
+    setAnchorElcart(event.currentTarget);
+    markCartNotificationsSeen();
+  };
+  const openNotifications = (event) => {
+    setAnchorElnotif(event.currentTarget);
+    markNotificationsSeen();
+  };
+  const notificationTime = (value) => {
+    if (!value) return 'Order received';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return 'Order received';
+    const elapsed = Math.max(0, Date.now() - date.getTime());
+    const minutes = Math.floor(elapsed / 60000);
+    if (minutes < 1) return 'Just now';
+    if (minutes < 60) return `${minutes} min${minutes === 1 ? '' : 's'} ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `${days} day${days === 1 ? '' : 's'} ago`;
+    return date.toLocaleDateString();
+  };
+  const cartNotificationTime = (item) => item.updatedAt || item.createdAt
+    ? notificationTime(item.updatedAt || item.createdAt)
+    : 'Currently in cart';
 
   const handleClickMyAct = (event) => {
     setAnchorEl(event.currentTarget);
   };
-  const handleClickNotif = (event) => {
-    setAnchorElnotif(event.currentTarget);
-  };
   const handleClickEmail = (event) => {
     setAnchorElemail(event.currentTarget);
   };
-  const handleClickCart = (event) => {
-    setAnchorElcart(event.currentTarget);
-  };
+  const handleClickCart = openCartNotifications;
 
   const handleCloseMyAct = () => {
     setAnchorEl(null);
@@ -107,11 +196,13 @@ const Header = () => {
                 <div className='col-md-7 part3 d-flex align-items-center justify-content-end'>
                   <Button className='rounded-circle mr-3' onClick={()=>context.setThemeMode(!context.themeMode)}>
                     <MdOutlineLightMode/></Button>
-                  <Button className='rounded-circle mr-3' onClick={handleClickCart} ><FaCartShopping/></Button>
+                  <Button className='rounded-circle mr-3 notificationBell' onClick={handleClickCart} aria-label={`Customer cart notifications${unreadCartNotificationCount ? `, ${unreadCartNotificationCount} unread` : ''}`}>
+                    <FaCartShopping/>{unreadCartNotificationCount > 0 && <span className="notificationBadge">{unreadCartNotificationCount > 99 ? '99+' : unreadCartNotificationCount}</span>}
+                  </Button>
                   <Menu
         anchorEl={anchorElcart}
         className='dropdown_list'
-        id="account-menu"
+        id="cart-notifications"
         open={openCart}
         onClose={handleCloseCart}
         onClick={handleCloseCart}
@@ -146,28 +237,21 @@ const Header = () => {
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
       >
-        <div className='head pl-3 pb-0'>
-          <h5>Cart (12)</h5>
+        <div className='head pl-3 pb-0'><h5>Products in Customer Carts ({cartNotifications.length})</h5></div>
+        <Divider className='pb-0'/>
+        <div className='scroll'>
+          {cartNotifications.length ? cartNotifications.slice(0, 20).map((item) => {
+            const itemKey = cartNotificationId(item);
+            return <MenuItem key={itemKey} onClick={handleCloseCart} className="orderNotificationItem">
+              <Avatar className="notificationAvatar" src={item.image || undefined}>{(item.customerName || 'Customer').charAt(0).toUpperCase()}</Avatar>
+              <div className="dropdownInfo">
+                <h5><b>{item.customerName || 'A customer'}</b> added <b>{item.productTitle || 'a product'}</b> to their cart</h5>
+                <p className="text_sky">Qty {Number(item.quantity) || 1} | {cartNotificationTime(item)}{!seenCartNotificationIds.includes(itemKey) ? ' | New' : ''}</p>
+              </div>
+            </MenuItem>;
+          }) : <div className="notificationEmpty">{vendorId ? 'No products from your catalog are in customer carts.' : 'Sign in to see customer cart activity.'}</div>}
         </div>
-        <Divider className='pb-2 mb-1'/>
-        <MenuItem onClick={handleCloseCart}>
-          <ListItemIcon>
-            <PersonAdd fontSize="small" />
-          </ListItemIcon>
-          My Account Cart
-        </MenuItem>
-        <MenuItem onClick={handleCloseCart}>
-          <ListItemIcon>
-            <IoShieldHalfSharp />
-          </ListItemIcon>
-          Reset Password Cart
-        </MenuItem>
-        <MenuItem onClick={handleCloseCart}>
-          <ListItemIcon>
-            <Logout fontSize="small" />
-          </ListItemIcon>
-          Logout Cart
-        </MenuItem>
+        <div className='btn_all_notif'><Button className='btn-blue w-100' onClick={() => history('/product/list')}>Manage Your Products</Button></div>
       </Menu>
                   <Button className='rounded-circle mr-3' onClick={handleClickEmail}><MdOutlineEmail /></Button>
                   <Menu
@@ -228,7 +312,9 @@ const Header = () => {
           Logout Email
         </MenuItem>
       </Menu>
-                  <Button className='rounded-circle mr-3' onClick={handleClickNotif}><FaRegBell/></Button>
+                  <Button className='rounded-circle mr-3 notificationBell' onClick={openNotifications} aria-label={`Order notifications${unreadNotificationCount ? `, ${unreadNotificationCount} unread` : ''}`}>
+                    <FaRegBell/>{unreadNotificationCount > 0 && <span className="notificationBadge">{unreadNotificationCount > 99 ? '99+' : unreadNotificationCount}</span>}
+                  </Button>
                   <Menu
         anchorEl={anchorElnotif}
         className='dropdown_list'
@@ -267,106 +353,24 @@ const Header = () => {
         transformOrigin={{ horizontal: 'right', vertical: 'top' }}
         anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
       >
-        <div className='head pl-3 pb-0'>
-          <h5>Order (12)</h5>
-        </div>
+        <div className='head pl-3 pb-0'><h5>Orders ({orderNotifications.length})</h5></div>
         <Divider className='pb-0'/>
        <div className='scroll'>
-           <MenuItem onClick={handleCloseNotif}>
-            <div>
-              <UserAvatarImage img={my_image} />
+        {orderNotifications.length ? orderNotifications.slice(0, 20).map((order) => {
+          const products = order.products || [];
+          const productNames = products.map((product) => product.productTitle).filter(Boolean);
+          const orderKey = notificationId(order);
+          return <MenuItem key={orderKey} onClick={() => history('/order')} className="orderNotificationItem">
+            <Avatar className="notificationAvatar">{(order.name || 'Customer').charAt(0).toUpperCase()}</Avatar>
+            <div className="dropdownInfo">
+              <h5><b>{order.name || 'A customer'}</b> placed an order for <b>{productNames.slice(0, 2).join(', ') || `${products.length} product${products.length === 1 ? '' : 's'}`}</b>{productNames.length > 2 ? ` and ${productNames.length - 2} more` : ''}</h5>
+              <p className="text_sky">{notificationTime(order.date)}{!seenNotificationIds.includes(orderKey) ? ' · New' : ''}</p>
             </div>
-           <div className='dropdownInfo'>
-            <h5>
-              <span>
-                <b>Salman Khan </b>
-                added to this favourite list
-                <b>leather belt steve maughen</b>
-              </span>
-            </h5>
-            <p className='text_sky'>Few Sec Ago</p>
-           </div>
-        </MenuItem>
-         <MenuItem onClick={handleCloseNotif}>
-            <div>
-              <div className='userImg ml-2'>
-                        <span className='rounded-circle mt-0'>
-                          <img src={my_image} />
-                        </span>
-           </div>
-            </div>
-           <div className='dropdownInfo'>
-            <h5>
-              <span>
-                <b>Salman Khan </b>
-                added to this favourite list
-                <b>leather belt steve maughen</b>
-              </span>
-            </h5>
-            <p className='text_sky'>Few Sec Ago</p>
-           </div>
-        </MenuItem>
-         <MenuItem onClick={handleCloseNotif}>
-            <div>
-              <div className='userImg ml-2'>
-                        <span className='rounded-circle mt-0'>
-                          <img src={my_image} />
-                        </span>
-           </div>
-            </div>
-           <div className='dropdownInfo'>
-            <h5>
-              <span>
-                <b>Salman Khan </b>
-                added to this favourite list
-                <b>leather belt steve maughen</b>
-              </span>
-            </h5>
-            <p className='text_sky'>Few Sec Ago</p>
-           </div>
-        </MenuItem>
-         <MenuItem onClick={handleCloseNotif}>
-            <div>
-              <div className='userImg ml-2'>
-                        <span className='rounded-circle mt-0'>
-                          <img src={my_image} />
-                        </span>
-           </div>
-            </div>
-           <div className='dropdownInfo'>
-            <h5>
-              <span>
-                <b>Salman Khan </b>
-                added to this favourite list
-                <b>leather belt steve maughen</b>
-              </span>
-            </h5>
-            <p className='text_sky'>Few Sec Ago</p>
-           </div>
-        </MenuItem>
-         <MenuItem onClick={handleCloseNotif}>
-            <div>
-              <div className='userImg ml-2'>
-                        <span className='rounded-circle mt-0'>
-                          <img src={my_image} />
-                        </span>
-           </div>
-            </div>
-           <div className='dropdownInfo'>
-            <h5>
-              <span>
-                <b>Salman Khan </b>
-                added to this favourite list
-                <b>leather belt steve maughen</b>
-              </span>
-            </h5>
-            <p className='text_sky'>Few Sec Ago</p>
-           </div>
-        </MenuItem>
-
+          </MenuItem>;
+        }) : <div className="notificationEmpty">{vendorId ? 'No customer orders yet.' : 'Sign in to see your order notifications.'}</div>}
        </div>
        <div className='btn_all_notif'>
-        <Button className='btn-blue w-100'>View All Notifications</Button>
+        <Button className='btn-blue w-100' onClick={() => history('/order')}>View All Orders</Button>
        </div>
       </Menu>
                   {

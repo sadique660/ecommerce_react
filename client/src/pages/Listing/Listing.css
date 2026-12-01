@@ -1,4 +1,20 @@
+/* Let the listing and product grid use more of the viewport width. */
+.listingPage > .container-fluid {
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.listingPage .productRow .productThumb {
+  margin-left: 0;
+  padding: 6px;
+}
+
 @media (max-width: 768px) {
+  .listingPage > .container-fluid {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
   .breadcrumb{
     top: -50px;
     margin-top: -30px;

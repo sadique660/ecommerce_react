@@ -3,6 +3,9 @@ const express = require('express');
 const router = express.Router();
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
+const { CustomerModal } = require('../models/customer');
+const { UserModal } = require('../models/user');
 // signup route — corrected
 
 router.post('/add', async (req, res) => {
@@ -30,6 +33,7 @@ router.post('/add', async (req, res) => {
           quantity: (Number(existingItem.quantity) || 0) + (Number(quantity) || 1),
           subTotal: (Number(existingItem.quantity) + (Number(quantity) || 1)) * (Number(price) || 0),
           price,
+          updatedAt: new Date(),
         },
         { new: true }
       );
@@ -73,6 +77,29 @@ router.post('/add', async (req, res) => {
 
 
 
+
+router.get('/vendor/:vendorId', async (req, res) => {
+  try {
+    const cartItems = await CartModal.find({ vendorId: req.params.vendorId })
+      .sort({ updatedAt: -1, _id: -1 })
+      .lean();
+    const customerIds = [...new Set(cartItems.map((item) => item.userId).filter((id) => mongoose.Types.ObjectId.isValid(id)))];
+    const [customers, users] = customerIds.length
+      ? await Promise.all([
+          CustomerModal.find({ _id: { $in: customerIds } }).select('name').lean(),
+          UserModal.find({ _id: { $in: customerIds } }).select('name').lean(),
+        ])
+      : [[], []];
+    const customerNames = new Map([...users, ...customers].map((customer) => [String(customer._id), customer.name]));
+    return res.json(cartItems.map((item) => ({
+      ...item,
+      customerName: customerNames.get(String(item.userId)) || 'A customer',
+    })));
+  } catch (error) {
+    console.error('Could not fetch vendor cart notifications:', error);
+    return res.status(500).json({ message: 'Could not fetch vendor cart items' });
+  }
+});
 
 router.get('/', async (req, res)=>{
     try{

@@ -2,6 +2,7 @@
   "expo": {
     "name": "Shopstick",
     "slug": "shopstick",
+    "icon": "./assets/shopstick-icon.png",
     "scheme": "shopstick",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -13,6 +14,19 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "aa700191-144b-4b3e-8dc9-f8761f4133a8"
+      }
+    },
+    "android": {
+      "package": "com.sadique660.shopstick",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/shopstick-icon.png",
+        "backgroundColor": "#EAF2EB"
+      }
     }
   }
 }

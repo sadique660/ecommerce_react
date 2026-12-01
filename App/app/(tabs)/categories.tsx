@@ -9,7 +9,7 @@ const emojis = ['🧥', '✨', '🏡', '⌚', '🎧', '🧸', '🥑', '👟', '�
 export default function Categories() {
   const { data, isLoading, isError } = useQuery({ queryKey: ['categories'], queryFn: getCategories });
   return <View className="flex-1 bg-canvas">
-    <View className="bg-white px-5 pb-5 pt-14"><Text className="text-xs font-bold tracking-[1.5px] text-brand">DISCOVER</Text><Text className="mt-1 text-3xl font-black text-ink">Categories</Text><Text className="mt-1 text-sm text-muted">Find something that feels like you.</Text></View>
+    <View className="bg-white px-5 pb-4 pt-10"><Text className="text-[10px] font-bold tracking-[1.3px] text-brand">DISCOVER</Text><Text className="mt-1 text-xl font-black text-ink">Categories</Text><Text className="mt-1 text-xs text-muted">Find something that feels like you.</Text></View>
     {isLoading ? <ActivityIndicator className="mt-12" color="#3bb77e" /> : isError ? <Text className="p-6 text-center text-muted">Could not load categories. Check the API connection.</Text> : <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 30 }}><View className="flex-row flex-wrap justify-between">{(data || []).map((category, i) => {
       const name = category.name || category.catName || 'Collection';
       const image = category.image || category.catImg;

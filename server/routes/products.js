@@ -152,11 +152,11 @@ router.get('/:vendorId', async (req, res) => {
             const { vendorId } = req.params;
             const page = parseInt(req.query.page) || 1;
             const perPage=20;
-            const totalPosts = await Product.countDocuments();
+            const totalPosts = await Product.countDocuments({ vendorId });
             const totalPages = Math.ceil(totalPosts / perPage);
             
     
-            if(page > totalPages){
+            if(totalPages > 0 && page > totalPages){
                 return res.status(404).json({message:"Page Not Found !"})
             }
 

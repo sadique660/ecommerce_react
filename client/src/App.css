@@ -276,6 +276,91 @@ font-size: 14px;
   font-size: 18px;
   margin-right: 8px;
 }
+
+/* Product count controls stay beside the results count, with compact anchored menus. */
+.rightContent .topStrip .product-toolbar-actions {
+  flex: 0 0 auto;
+  width: auto !important;
+  gap: 8px;
+  margin-left: auto !important;
+}
+
+.rightContent .topStrip > p {
+  width: auto;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.rightContent .topStrip .product-toolbar-actions .tab_ {
+  width: 166px;
+  margin: 0;
+}
+
+.rightContent .topStrip .tab_ .product-toolbar-button {
+  min-height: 40px;
+  justify-content: flex-start;
+  border-color: #d7dfda;
+  border-radius: 9px;
+  background: #fff !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rightContent .productToolbarMenu,
+.rightContent .topStrip .tab_ .dropDownMenu.productToolbarMenu {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  z-index: 1200;
+  width: 210px;
+  max-height: min(300px, 60vh);
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  list-style: none;
+  border: 1px solid #e3e9e5;
+  border-radius: 11px;
+  background: #fff;
+  box-shadow: 0 10px 28px rgba(25, 45, 34, 0.15);
+}
+
+.rightContent .productToolbarMenu li {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.rightContent .productToolbarMenu li button {
+  display: flex;
+  width: 100%;
+  min-height: 38px;
+  justify-content: flex-start;
+  padding: 8px 10px;
+  border: 0 !important;
+  border-radius: 7px;
+  background: transparent !important;
+  color: #35433b;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.rightContent .productToolbarMenu li button:hover,
+.rightContent .productToolbarMenu li button.selected {
+  background: #eff8f2 !important;
+  color: #168451;
+}
+
+@media (max-width: 767px) {
+  .rightContent .productToolbarMenu {
+    top: calc(100% + 5px);
+    right: 0;
+    width: min(210px, 80vw);
+  }
+}
+
 .breadcrumbWrapper{
   width: 100%;
   height: auto;

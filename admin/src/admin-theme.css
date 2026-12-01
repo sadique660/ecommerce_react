@@ -156,19 +156,19 @@ body.dark .main .sidebarWrapper .sidebar ul button.active {
 }
 
 .dashboardBoxWrapper .dashboardbox:nth-child(1) {
-  background-image: linear-gradient(120deg, #21b6b8, #208e9c) !important;
+  background-image: linear-gradient(120deg, #21b6b8, #208e9c);
 }
 
 .dashboardBoxWrapper .dashboardbox:nth-child(2) {
-  background-image: linear-gradient(120deg, #29c481, #16986f) !important;
+  background-image: linear-gradient(120deg, #29c481, #16986f);
 }
 
 .dashboardBoxWrapper .dashboardbox:nth-child(3) {
-  background-image: linear-gradient(120deg, #f7a51e, #eb7c0c) !important;
+  background-image: linear-gradient(120deg, #f7a51e, #eb7c0c);
 }
 
 .dashboardBoxWrapper .dashboardbox:nth-child(4) {
-  background-image: linear-gradient(120deg, #57232f, #c3354b) !important;
+  background-image: linear-gradient(120deg, #57232f, #c3354b);
 }
 
 .dashboardBoxWrapper .dashboardbox .col1 h5 {
