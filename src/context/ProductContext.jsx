@@ -1,11 +1,12 @@
 import axios from "axios";
 import { createContext, useContext, useEffect, useReducer } from "react";
 import reducer from "../reducer/ProductReducer";
+import { API_BASE_URL } from "../utils/Api";
 //import API from './Data.json'
 const AppContext = createContext();
 
 
-const API = "http://localhost:4000/api/products";
+const API = `${API_BASE_URL}/api/products`;
 //const API = "https://fakestoreapi.com/products";
 //const API = "https://api.escuelajs.co/api/v1/products"
 const initialState = {
