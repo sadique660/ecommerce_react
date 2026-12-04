@@ -1,0 +1,7 @@
+﻿node_modules/
+node_modules12345/
+.worktree-ecommerce-react/
+client - Copy/
+**/.env
+App/android/.kotlin/
+App/android/app/debug.keystore
