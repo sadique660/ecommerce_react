@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ecommerce-server
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ecommerce-server
+  template:
+    metadata:
+      labels:
+        app: ecommerce-server
+    spec:
+      containers:
+        - name: ecommerce-server
+          image: ghcr.io/sadique660/ecommerce-server:latest
+          ports:
+            - containerPort: 4000
+          envFrom:
+            - secretRef:
+                name: ecommerce-env
